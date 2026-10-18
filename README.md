@@ -47,7 +47,6 @@ Dossier is designed as an architectural showcase of production full-stack engine
 - **Isomorphic Security Layer**: Edge and client CSRF validation (`src/lib/security/`), timing-safe API authorization (`src/server/security/auth.ts`), and distributed Redis fixed-window rate limiting.
 - **Serverless PostgreSQL & Drizzle ORM**: Direct connection pooling via `@neondatabase/serverless` over HTTP, schema version control with Drizzle Kit, and automated idempotent migrations.
 - **Resilient Request Deduplication**: All repository accessors use `React.cache()` to share state between dynamic metadata generation (`generateMetadata()`) and page component trees without duplicate database hits.
-- **SSRF Hardened SEO Analyzer**: Ingests external target pages with custom Undici agents pinning DNS resolutions to prevent loopback/LAN rebinding attacks and enforce strict content-length caps.
 - **Cloudflare R2 Object Storage**: S3-compatible cloud storage for immutable verification assets, digital documents, and credential files with dynamic MIME validation.
 - **Comprehensive Metadata & Structured Data**: Built-in JSON-LD schemas (`Person`, `WebSite`, `Organization`, `TechArticle`, `SoftwareApplication`, `BreadcrumbList`) adhering to Schema.org standards.
 
@@ -115,7 +114,6 @@ dossier/
 │   │   ├── http/               # HTTP streaming body readers & byte limits
 │   │   ├── repositories/       # Cached data loaders (articles, case studies, credentials)
 │   │   ├── security/           # Timing-safe auth, server CSRF, Redis rate limits
-│   │   ├── seo-analyzer/       # SSRF-protected webpage content parser
 │   │   ├── services/           # Business domain services (contact, email, credentials)
 │   │   └── storage/            # Cloudflare R2 client & file upload validations
 │   ├── tests/                  # Test suites (Vitest unit and integration)
@@ -250,7 +248,6 @@ All API routes are served under `/api` with strict HTTP method guards and rate l
 | Method   | Endpoint                        | Description                                          | Security / Guard                           |
 | -------- | ------------------------------- | ---------------------------------------------------- | ------------------------------------------ |
 | `POST`   | `/api/send`                     | Submits contact messages with SMTP delivery          | CSRF Token, Rate Limit, Input Sanitization |
-| `POST`   | `/api/analyze`                  | Evaluates URL SEO health & heading taxonomy          | SSRF DNS-Pinning, Byte-capped              |
 | `GET`    | `/api/credentials`              | Retrieves paginated verified credential registry     | Edge Cached, Public                        |
 | `POST`   | `/api/credentials`              | Creates a verified credential record & uploads to R2 | `ADMIN_API_KEY` Required (Timing-Safe)     |
 | `GET`    | `/api/credentials/:id`          | Fetches single credential details by identifier      | Public                                     |
@@ -266,7 +263,6 @@ All API routes are served under `/api` with strict HTTP method guards and rate l
 
 - **Content Security Policy (CSP)**: Fine-grained CSP configured in `next.config.ts` enforcing `base-uri 'self'`, `frame-ancestors 'none'`, and explicit script/connect origins.
 - **Double-Submit Cookie CSRF Defense**: Cryptographically random 32-byte tokens verified via timing-safe byte equality.
-- **SSRF Attack Prevention**: External fetches in `src/server/seo-analyzer/fetchHTML.ts` validate requested hostnames against private IP blocks (RFC 1918, loopbacks, link-local, AWS/cloud metadata services `169.254.169.254`) before making connections.
 - **Atomic Fixed Window Rate Limiting**: Powered by Upstash Redis Lua scripts executing atomic `INCR` + `EXPIRE` transactions, preventing race conditions.
 - **PII-Masked Structured Logging**: Logger automatically masks email addresses, auth tokens, passwords, and API keys before writing to console/stdout.
 - **Timing Attack Mitigation**: Secret comparisons use Node's `crypto.timingSafeEqual` with SHA-256 pre-hashing to protect variable-length token leaks.

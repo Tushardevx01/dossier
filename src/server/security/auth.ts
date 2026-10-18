@@ -18,7 +18,6 @@ export interface ApiKeyValidation {
   valid: boolean;
   keyId?: number;
   permissions?: {
-    analyze?: boolean;
     rateLimit?: number;
     admin?: boolean;
     credentials?: boolean;

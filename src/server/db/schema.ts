@@ -175,13 +175,12 @@ export const apiKeys = pgTable("api_keys", {
   // Permissions (JSON object defining what the key can access)
   permissions: jsonb("permissions")
     .$type<{
-      analyze?: boolean;
       rateLimit?: number; // requests per minute
       admin?: boolean;
       credentials?: boolean;
     }>()
     .notNull()
-    .default(sql`'{"analyze": true, "rateLimit": 10}'::jsonb`),
+    .default(sql`'{"rateLimit": 10}'::jsonb`),
 
   // Status
   active: boolean("active").notNull().default(true),

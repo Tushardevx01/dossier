@@ -61,7 +61,6 @@ export async function seedDatabase() {
           keyHash: hashedKey,
           name: "Test API Key",
           permissions: {
-            analyze: true,
             rateLimit: 10,
           },
           active: true,

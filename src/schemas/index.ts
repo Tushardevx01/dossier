@@ -138,12 +138,3 @@ export function validateContactForm(input: unknown):
     },
   };
 }
-
-/**
- * Analyze Endpoint Request Validation Schema
- */
-export const AnalyzeRequestSchema = z.object({
-  url: z.string().min(1, "URL is required").max(2048, "URL too long"),
-});
-
-export type AnalyzeRequestInput = z.infer<typeof AnalyzeRequestSchema>;
