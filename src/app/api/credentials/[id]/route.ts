@@ -476,7 +476,6 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
   if (existing.slug) revalidatePath(`/credentials/${existing.slug}`);
   revalidatePath("/");
   revalidatePath("/api/credentials");
-  revalidatePath("/api/credentials/count");
 
   return NextResponse.json({
     success: true,

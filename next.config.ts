@@ -122,6 +122,11 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/projects",
+        destination: "/#selected-work",
+        permanent: true,
+      },
+      {
         source: "/projects/:slug",
         destination: "/work/:slug",
         permanent: true,

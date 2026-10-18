@@ -254,8 +254,6 @@ All API routes are served under `/api` with strict HTTP method guards and rate l
 | `PATCH`  | `/api/credentials/:id`          | Updates credential metadata or asset object          | `ADMIN_API_KEY` Required                   |
 | `DELETE` | `/api/credentials/:id`          | Removes credential record and Purges R2 object       | `ADMIN_API_KEY` Required                   |
 | `GET`    | `/api/credentials/:id/download` | Streams credential PDF/image directly with MIME type | Rate Limited                               |
-| `GET`    | `/api/credentials/count`        | Lightweight count endpoint for badge counts          | Cached                                     |
-| `GET`    | `/api/github`                   | Real-time GitHub commit history and activity metrics | Stale-While-Revalidate                     |
 | `GET`    | `/api/health`                   | Liveness & database connection health probe          | Public                                     |
 | `GET`    | `/api/version`                  | Returns Git SHA and deployment environment info      | Public                                     |
 

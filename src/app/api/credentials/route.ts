@@ -249,7 +249,6 @@ export async function POST(request: NextRequest) {
         revalidatePath(`/credentials/${created.slug}`);
         revalidatePath("/");
         revalidatePath("/api/credentials");
-        revalidatePath("/api/credentials/count");
 
         return NextResponse.json(
           {
@@ -320,7 +319,6 @@ export async function POST(request: NextRequest) {
       revalidatePath(`/credentials/${created.slug}`);
       revalidatePath("/");
       revalidatePath("/api/credentials");
-      revalidatePath("/api/credentials/count");
 
       return NextResponse.json(
         {
