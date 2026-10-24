@@ -7,7 +7,7 @@ import "server-only";
  * Uses inline styles for email client compatibility and table-safe layout.
  */
 
-import { selfData } from "@/constants";
+import { selfData } from "@/config/profile";
 
 export interface ContactConfirmationData {
   name: string;
@@ -143,9 +143,9 @@ export function generateContactConfirmationEmail(
               <!-- Message preview -->
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;">
                 <tr>
-                  <td style="background:#101014;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:16px;">
-                    <div style="font-size:12px;color:#a1a1aa;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.6px;">Your Message</div>
-                    <div style="font-size:14px;color:#d4d4d8;line-height:1.6;white-space:pre-wrap;">${preview}</div>
+                  <td style="background:#121217;border:1px solid rgba(255,255,255,0.06);border-left:3px solid #38BDF8;border-radius:14px;padding:18px 20px;">
+                    <div style="font-size:11px;color:#71717A;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:1.2px;">Your Message</div>
+                    <div style="font-size:14px;color:#E4E4E7;line-height:1.7;white-space:pre-wrap;">${preview}</div>
                   </td>
                 </tr>
               </table>

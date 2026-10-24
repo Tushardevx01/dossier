@@ -19,8 +19,8 @@ import {
   CONTACT_MAX_BODY_BYTES,
   CONTACT_RATE_LIMIT_MAX_REQUESTS,
   CONTACT_RATE_LIMIT_WINDOW_MS,
-} from "@/config";
-import { validateContactForm } from "@/schemas";
+} from "@/features/contact/config";
+import { validateContactForm } from "@/features/contact/schemas";
 import { checkRateLimit, createRateLimitKey } from "./contact.rateLimit";
 import { sendEmail } from "@/server/services/email/email.transport";
 import {

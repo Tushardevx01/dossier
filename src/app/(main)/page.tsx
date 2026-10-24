@@ -7,17 +7,17 @@
 
 import type { Metadata } from "next";
 
-import { HomePageShell } from "@/components/HomePageShell";
-import { JsonLd } from "@/components/shared/JsonLd";
-import { projectsData } from "@/constants/projects";
-import { getAllArticles } from "@/server/repositories/articleLoader";
+import { HomePageShell } from "@/features/portfolio/components/HomePageShell";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { projectsData } from "@/features/case-studies/data/projects";
+import { getAllArticles } from "@/server/repositories/articles";
 import {
   generateEngineeringNotesItemListStructuredData,
   generateOrganizationStructuredData,
   generatePersonStructuredData,
   generateSoftwareApplicationStructuredData,
   generateWebsiteStructuredData,
-} from "@/lib/structured-data";
+} from "@/lib/seo/structured-data";
 
 import { getCredentialsCount } from "@/server/repositories/credentials";
 

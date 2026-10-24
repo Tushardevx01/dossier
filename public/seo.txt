@@ -1,0 +1,71 @@
+# Dossier — SEO reference
+
+This file documents the site's SEO configuration for maintainers and automated readers. Indexing directives are defined by robots.txt, page metadata, and HTTP response headers; this file is informational.
+
+## Site identity
+
+Name: Tushar Kanti Dey
+Canonical origin: https://www.tushardevx01.tech
+Language: en
+Open Graph locale: en_US
+Location: Kolkata, India
+Default title: Tushar Kanti Dey — Full-Stack Developer & DevOps Engineer (Kolkata, India)
+Title template: %s | Tushar Kanti Dey
+Home page title: Tushar Kanti Dey | Full-Stack Developer & DevOps Engineer
+Default description: Tushar Kanti Dey is a full-stack developer and DevOps engineer based near Kolkata, India. Building scalable Next.js apps, real-time systems, and product-ready web experiences.
+
+## Canonical public pages
+
+- https://www.tushardevx01.tech/ — Portfolio, professional background, skills, experience, selected work, and contact.
+- https://www.tushardevx01.tech/engineering-notes — Published engineering articles.
+- https://www.tushardevx01.tech/credentials — Credential registry.
+- https://www.tushardevx01.tech/resume — Resume viewer.
+- https://www.tushardevx01.tech/docs/Resume.pdf — Downloadable resume.
+
+Detail route patterns (replace {slug} with an existing published slug):
+- https://www.tushardevx01.tech/work/{slug}
+- https://www.tushardevx01.tech/engineering-notes/{slug}
+- https://www.tushardevx01.tech/credentials/{slug}
+
+Discover current detail URLs through the public index pages and sitemap. Prefer canonical destinations over legacy /blog and /projects links. Selected work is a section at https://www.tushardevx01.tech/#selected-work.
+
+## Crawling and discovery
+
+Robots: https://www.tushardevx01.tech/robots.txt
+Sitemap: https://www.tushardevx01.tech/sitemap.xml
+LLM guide: https://www.tushardevx01.tech/llms.txt
+Agent guide: https://www.tushardevx01.tech/agent.md
+
+The robots policy allows public pages and rendering assets, and disallows /api and /api/ descendants. API responses also receive X-Robots-Tag: noindex, nofollow, noarchive. Default page metadata enables index and follow; individual routes can override metadata. Googlebot defaults allow large image previews and unrestricted snippet/video preview lengths.
+
+## Social previews
+
+Default Open Graph type: website
+Default Open Graph image: https://www.tushardevx01.tech/opengraph-image
+Default Open Graph image dimensions: 1200 x 630
+Twitter card: summary_large_image
+Twitter creator: @tushardevX01
+Root Twitter image: https://www.tushardevx01.tech/twitter-image
+
+Individual pages may supply their own titles, descriptions, canonical URLs, article metadata, and preview images.
+
+## Public profiles
+
+- GitHub: https://github.com/tushardevx01
+- LinkedIn: https://linkedin.com/in/tushardevx01
+- Instagram: https://instagram.com/tushardevx01
+- Twitter: https://twitter.com/tushardevX01
+- Email: thetushardev0@gmail.com
+
+## Maintenance sources
+
+- src/config/site.ts: Canonical origin, identity, default keywords, and social profiles.
+- src/lib/seo/metadata.ts: Shared canonical URL, Open Graph, Twitter, and robots metadata builder.
+- src/app/layout.tsx: Site-wide metadata defaults and document language.
+- src/app/(main)/page.tsx: Home page metadata overrides.
+- src/app/robots.ts: Generated robots.txt policy.
+- src/app/sitemap.ts: Generated sitemap and content discovery.
+- src/lib/seo/structured-data.ts: JSON-LD builders used by pages.
+- next.config.ts: Redirects and API indexing headers.
+
+Keep this reference aligned with those sources when routes, branding, or indexing behavior changes.

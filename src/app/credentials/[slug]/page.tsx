@@ -8,17 +8,22 @@ import {
   LuExternalLink,
 } from "react-icons/lu";
 
-import { Navbar, Footer, Background } from "@/components/common";
-import { JsonLd } from "@/components/shared/JsonLd";
-import { buildPageMetadata, absoluteUrl } from "@/lib/seo";
-import { generateBreadcrumbListStructuredData } from "@/lib/structured-data";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { Background } from "@/components/layout/Background";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildPageMetadata, absoluteUrl } from "@/lib/seo/metadata";
+import { generateBreadcrumbListStructuredData } from "@/lib/seo/structured-data";
 import {
   getCredentialBySlugOrId,
   getCredentialsCount,
   getAllCredentialSlugs,
 } from "@/server/repositories/credentials";
-import { formatFullDate, slugifyTitle } from "@/lib/credential-utils";
-import { CertificatePreviewWrapper } from "@/components/credentials/CertificatePreviewWrapper";
+import {
+  formatFullDate,
+  slugifyTitle,
+} from "@/features/credentials/lib/credential-utils";
+import { CertificatePreviewWrapper } from "@/features/credentials/components/CertificatePreviewWrapper";
 import { renderMarkdownToHtml } from "@/lib/markdown";
 
 export const revalidate = 60;

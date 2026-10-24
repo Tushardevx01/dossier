@@ -12,7 +12,7 @@ import type { NextRequest } from "next/server";
 import { generateRequestId, logger } from "@/lib/logger";
 import { getServerEnv } from "@/server/env";
 import { AppError } from "@/lib/errors";
-import { CONTACT_MAX_BODY_BYTES } from "@/config";
+import { CONTACT_MAX_BODY_BYTES } from "@/features/contact/config";
 import {
   processContactSubmission,
   isValidBodySize,

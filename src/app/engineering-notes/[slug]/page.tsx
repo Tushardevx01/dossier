@@ -1,17 +1,17 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { ArticlePage } from "@/components/ArticlePage";
-import { JsonLd } from "@/components/shared/JsonLd";
+import { ArticlePage } from "@/features/engineering-notes/components/ArticlePage";
+import { JsonLd } from "@/components/seo/JsonLd";
 import {
   generateArticleStaticParams,
   getArticle,
-} from "@/server/repositories/articleLoader";
-import { buildPageMetadata, absoluteUrl } from "@/lib/seo";
+} from "@/server/repositories/articles";
+import { buildPageMetadata, absoluteUrl } from "@/lib/seo/metadata";
 import {
   generateArticleStructuredData,
   generateBreadcrumbListStructuredData,
-} from "@/lib/structured-data";
+} from "@/lib/seo/structured-data";
 import "prismjs/themes/prism-tomorrow.css";
 
 export const revalidate = 60;

@@ -70,60 +70,58 @@ Dossier is designed as an architectural showcase of production full-stack engine
 
 ```text
 dossier/
-├── public/                     # Static public assets (icons, manifest, docs)
-│   ├── docs/                   # Verifiable documents & Resume PDF
-│   ├── images/                 # Optimized brand marks and profile graphics
-│   └── manifest.json           # Web app manifest for PWA compliance
-├── migrations/                 # Drizzle SQL migrations and snapshot metadata
-├── scripts/                    # Database seeds, migration runners, and scripts
-│   └── db/seed.ts              # Idempotent Neon DB seeder
+├── docs/
+│   └── architecture.md         # Folder ownership and dependency boundaries
+├── public/                     # Public images, icons, resume, llms.txt, seo.txt
+├── migrations/                 # Drizzle SQL migrations and snapshots
+├── scripts/db/                 # Explicit database seed scripts
 ├── src/
-│   ├── app/                    # Next.js App Router (Routes, Layouts, APIs)
-│   │   ├── (main)/             # Portfolio landing page
-│   │   ├── api/                # Protected and public REST Route Handlers
-│   │   ├── credentials/        # Certification archives and dynamic slug routes
-│   │   ├── engineering-notes/  # Technical publications and articles
-│   │   ├── projects/           # Showcase work index & project deep-dives
-│   │   ├── resume/             # Interactive PDF viewer route
-│   │   ├── work/               # Architectural case studies with diagram renderers
-│   │   ├── globals.css         # Theme design tokens and Tailwind utility layers
-│   │   ├── sitemap.ts          # Automated dynamic XML sitemap
-│   │   └── robots.ts           # Dynamic robots.txt configuration
-│   ├── assets/                 # Embedded fonts (Nasalization, Quentin)
-│   ├── components/             # Modular React UI components
-│   │   ├── cards/              # Contact and experience cards
-│   │   ├── case-study/         # Technical case study diagrams and metrics
-│   │   ├── common/             # Layout primitives (Navbar, Footer, Background)
-│   │   ├── credentials/        # Credential badges, verify links, and previews
-│   │   ├── notes/              # Engineering notes listing and badges
-│   │   ├── resume/             # PDF viewer controls and document viewport
-│   │   ├── sections/           # Landing page sections (Hero, About, DevOps, Skills)
-│   │   ├── shared/             # Reusable icons, JSON-LD, and tech badges
-│   │   └── ui/                 # Accessible button, card, and badge primitives
-│   ├── config/                 # Application config and contact constants
-│   ├── constants/              # Static profile data, project manifests, keywords
-│   ├── hooks/                  # Custom React client hooks
-│   ├── lib/                    # Shared isomorphic & client utilities
-│   │   ├── security/           # Client & Edge CSRF tokens and CORS headers
-│   │   ├── logger.ts           # Structured PII-masked JSON logger
-│   │   ├── sanitize.ts         # XSS sanitization and text filters
-│   │   └── structured-data.ts  # Schema.org JSON-LD generation
-│   ├── schemas/                # Shared Zod runtime validation schemas
-│   ├── server/                 # Server-only isolated backend layer
-│   │   ├── db/                 # Neon PostgreSQL client pool & Drizzle schema
-│   │   ├── http/               # HTTP streaming body readers & byte limits
-│   │   ├── repositories/       # Cached data loaders (articles, case studies, credentials)
-│   │   ├── security/           # Timing-safe auth, server CSRF, Redis rate limits
-│   │   ├── services/           # Business domain services (contact, email, credentials)
-│   │   └── storage/            # Cloudflare R2 client & file upload validations
-│   ├── tests/                  # Test suites (Vitest unit and integration)
-│   └── types/                  # Domain TypeScript interfaces and type definitions
-├── drizzle.config.ts           # Drizzle Kit migration configuration
-├── next.config.ts              # Next.js compiler, CSP headers, and redirects
-├── tailwind.config.js          # Tailwind CSS theme extension
-├── vitest.config.mts           # Vitest configuration and path alias mapping
-└── tsconfig.json               # TypeScript strict configuration
+│   ├── app/                    # Next.js routes, layouts, APIs, and metadata
+│   │   ├── (main)/             # Portfolio home page
+│   │   ├── api/                # HTTP route handlers
+│   │   ├── credentials/        # Credential index and detail routes
+│   │   ├── engineering-notes/  # Article index and detail routes
+│   │   ├── resume/             # Resume route
+│   │   ├── work/               # Case-study detail routes
+│   │   ├── robots.ts           # Generated /robots.txt
+│   │   └── sitemap.ts          # Generated /sitemap.xml
+│   ├── features/               # Domain UI, hooks, data, schemas, and types
+│   │   ├── portfolio/          # Home composition, biography, skills, experience
+│   │   ├── case-studies/       # Projects, case-study rendering and parsing
+│   │   ├── engineering-notes/  # Article presentation and navigation
+│   │   ├── credentials/        # Credential registry, previews, and schemas
+│   │   ├── contact/            # Contact form, validation, and configuration
+│   │   └── resume/             # Resume viewer and metadata keywords
+│   ├── components/             # Shared UI only
+│   │   ├── ui/                 # Buttons, cards, and badges
+│   │   ├── layout/             # Navbar, footer, background, command palette
+│   │   ├── content/            # Syntax highlighting
+│   │   ├── seo/                # JSON-LD and social image content
+│   │   └── technology/         # Shared technology badges
+│   ├── config/                 # Site identity, profile, and fonts
+│   ├── hooks/                  # Shared scrolling and animation hooks
+│   ├── lib/                    # Shared utilities, SEO, and security helpers
+│   ├── server/                 # Server-only backend
+│   │   ├── db/                 # Neon client and Drizzle schema
+│   │   ├── repositories/       # Articles, notes, case studies, credentials
+│   │   ├── services/           # Contact, email, and credential services
+│   │   ├── security/           # Authorization, CSRF, and rate limiting
+│   │   ├── http/               # Bounded request body readers
+│   │   └── storage/            # Cloudflare R2 and upload validation
+│   ├── tests/                  # Shared setup and cross-module integration tests
+│   ├── types/                  # Shared types and third-party declarations
+│   ├── assets/fonts/           # Local font files
+│   ├── proxy.ts                # Request IDs and CSRF cookies
+│   └── instrumentation.ts      # Server startup instrumentation
+├── agent.md                    # Coding agent guidance
+├── drizzle.config.ts
+├── next.config.ts
+├── tailwind.config.js
+├── vitest.config.mts
+└── tsconfig.json
 ```
+
+See [Architecture](docs/architecture.md) for dependency rules and placement examples. Unit tests live beside their modules; integration tests live in `src/tests/integration/`.
 
 ## 🚀 Getting Started
 
@@ -203,7 +201,7 @@ Database schemas and migrations are handled via **Drizzle ORM**:
 
 Apply migrations explicitly before deploying application changes. Request handlers never create or alter tables. The latest migration aligns legacy `engineering_notes.level` columns with `difficulty`; the credentials migration also supports the legacy column layout. Back up existing data before applying migrations. No live migrations are run by the automated unit tests.
 
-`db:seed` creates an API key only when `SEED_API_KEY` is explicitly set (at least 32 characters) outside production. Metadata-only case studies are seeded as drafts. `db:seed:case-studies` requires full content in `src/lib/case-studies-full.json` and rejects empty bodies so existing published articles cannot be erased by a metadata-only upsert.
+`db:seed` creates an API key only when `SEED_API_KEY` is explicitly set (at least 32 characters) outside production. Metadata-only case studies are seeded as drafts. `db:seed:case-studies` requires full content in `src/features/case-studies/data/case-studies-full.json` and rejects empty bodies so existing published articles cannot be erased by a metadata-only upsert.
 
 ```bash
 # Generate SQL migration files from schema changes

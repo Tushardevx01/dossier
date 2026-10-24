@@ -17,7 +17,10 @@ import { asc, eq, and } from "drizzle-orm";
 import { ensureDatabaseReady, getDb } from "@/server/db";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { caseStudies, type CaseStudy } from "@/server/db/schema";
-import { caseStudiesMeta, type CaseStudyRecord } from "@/lib/case-studies-meta";
+import {
+  caseStudiesMeta,
+  type CaseStudyRecord,
+} from "@/features/case-studies/data/case-studies-meta";
 
 const SKIP_DB_BUILD =
   process.env.SKIP_DB_BUILD === "true" || process.env.SKIP_DB === "true";

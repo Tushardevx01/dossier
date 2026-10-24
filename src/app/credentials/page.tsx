@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 
-import { nasalization } from "@/app/fonts";
-import { Navbar, Footer, Background } from "@/components/common";
-import { JsonLd } from "@/components/shared/JsonLd";
-import { buildPageMetadata, absoluteUrl } from "@/lib/seo";
-import { generateBreadcrumbListStructuredData } from "@/lib/structured-data";
+import { nasalization } from "@/config/fonts";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { Background } from "@/components/layout/Background";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildPageMetadata, absoluteUrl } from "@/lib/seo/metadata";
+import { generateBreadcrumbListStructuredData } from "@/lib/seo/structured-data";
 import { getAllCredentials } from "@/server/repositories/credentials";
-import { CredentialsRegistry } from "@/components/credentials/CredentialsRegistry";
+import { CredentialsRegistry } from "@/features/credentials/components/CredentialsRegistry";
 
 export const revalidate = 60;
 

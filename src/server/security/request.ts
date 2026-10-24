@@ -1,6 +1,6 @@
 import "server-only";
 
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/config/site";
 import { isIP } from "node:net";
 
 const TRUSTED_ORIGIN = new URL(SITE_URL).origin;

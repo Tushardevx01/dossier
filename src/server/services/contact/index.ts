@@ -19,8 +19,11 @@ export {
   validateContactForm,
   ContactFormSchema,
   ALLOWED_CONTACT_REASONS,
-} from "@/schemas";
-export type { ContactFormInput, ContactReason } from "@/schemas";
+} from "@/features/contact/schemas";
+export type {
+  ContactFormInput,
+  ContactReason,
+} from "@/features/contact/schemas";
 
 export { checkRateLimit, createRateLimitKey } from "./contact.rateLimit";
 export type { RateLimitResult } from "./contact.rateLimit";

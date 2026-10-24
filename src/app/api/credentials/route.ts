@@ -18,7 +18,7 @@ import {
   createCredential,
   slugifyTitle,
 } from "@/server/repositories/credentials";
-import { CredentialJsonSchema } from "@/schemas";
+import { CredentialJsonSchema } from "@/features/credentials/schemas";
 import { validateAdminRequest } from "@/server/security/auth";
 import { uploadToR2, deleteFromR2, isR2Configured } from "@/server/storage/r2";
 import {

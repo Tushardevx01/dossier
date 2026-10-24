@@ -15,7 +15,7 @@
     "check": "npm run lint && npm run typecheck && npm run format:check && npm test",
     "db:generate": "drizzle-kit generate",
     "db:seed": "tsx --conditions=react-server --env-file=.env scripts/db/seed.ts",
-    "db:seed:case-studies": "tsx --conditions=react-server --env-file=.env scripts/migrate-case-studies.ts",
+    "db:seed:case-studies": "tsx --conditions=react-server --env-file=.env scripts/db/seed-case-studies.ts",
     "db:migrate": "node --env-file=.env ./node_modules/.bin/drizzle-kit migrate",
     "db:studio": "drizzle-kit studio"
   },

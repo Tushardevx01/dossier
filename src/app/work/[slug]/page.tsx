@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { JsonLd } from "@/components/shared/JsonLd";
-import { buildPageMetadata, absoluteUrl } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildPageMetadata, absoluteUrl } from "@/lib/seo/metadata";
 import {
   generateBreadcrumbListStructuredData,
   generateCaseStudyStructuredData,
-} from "@/lib/structured-data";
-import { CaseStudyClient } from "@/components/case-study/CaseStudyClient";
+} from "@/lib/seo/structured-data";
+import { CaseStudyClient } from "@/features/case-studies/components/CaseStudyClient";
 import {
   getCaseStudyBySlug,
   getAllCaseStudySlugs,
   getAllCaseStudies,
 } from "@/server/repositories/case-studies";
-import { projectsData } from "@/constants/projects";
-import { parseCaseStudyContent } from "@/lib/case-study-parser";
+import { projectsData } from "@/features/case-studies/data/projects";
+import { parseCaseStudyContent } from "@/features/case-studies/lib/case-study-parser";
 
 interface WorkDetailPageProps {
   params: Promise<{ slug: string }>;

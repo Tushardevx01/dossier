@@ -1,5 +1,5 @@
-import { JsonLd } from "@/components/shared/JsonLd";
-import { generateResumeStructuredData } from "@/lib/structured-data";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { generateResumeStructuredData } from "@/lib/seo/structured-data";
 
 export default function ResumeLayout({
   children,

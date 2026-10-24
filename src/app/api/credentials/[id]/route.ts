@@ -20,7 +20,7 @@ import {
   updateCredential,
   deleteCredential,
 } from "@/server/repositories/credentials";
-import { UpdateJsonSchema } from "@/schemas";
+import { UpdateJsonSchema } from "@/features/credentials/schemas";
 import { validateAdminRequest } from "@/server/security/auth";
 import { uploadToR2, deleteFromR2, isR2Configured } from "@/server/storage/r2";
 import {

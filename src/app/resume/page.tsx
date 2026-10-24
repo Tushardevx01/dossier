@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { ResumePage } from "@/components/resume/ResumePage";
-import { resumeKeywords } from "@/constants";
-import { buildPageMetadata } from "@/lib/seo";
+import { ResumePage } from "@/features/resume/components/ResumePage";
+import { resumeKeywords } from "@/features/resume/data/keywords";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 import { getCredentialsCount } from "@/server/repositories/credentials";
 

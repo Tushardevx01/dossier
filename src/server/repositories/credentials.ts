@@ -4,7 +4,7 @@ import "server-only";
  * Credentials Data Access Layer
  *
  * Centralized data access methods for verified credentials stored in Neon PostgreSQL.
- * Aligns with existing patterns in src/lib/blogs.ts and src/lib/case-studies.ts.
+ * Uses the shared server repository layer for database access and caching.
  */
 
 import { cache } from "react";
@@ -16,7 +16,10 @@ import {
   type NewCredential,
 } from "@/server/db/schema";
 import { logger } from "@/lib/logger";
-import { slugifyTitle, formatEditorialDate } from "@/lib/credential-utils";
+import {
+  slugifyTitle,
+  formatEditorialDate,
+} from "@/features/credentials/lib/credential-utils";
 
 export { slugifyTitle, formatEditorialDate };
 

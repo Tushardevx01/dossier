@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { LuArrowLeft } from "react-icons/lu";
-import { Navbar, Footer, Background } from "@/components/common";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { Background } from "@/components/layout/Background";
 import { getCredentialsCount } from "@/server/repositories/credentials";
 
 export default async function CredentialNotFound() {

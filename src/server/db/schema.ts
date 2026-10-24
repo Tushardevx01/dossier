@@ -17,7 +17,10 @@ import {
   jsonb,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
-import type { ArticleCategory, ArticleDifficulty } from "@/types/article";
+import type {
+  ArticleCategory,
+  ArticleDifficulty,
+} from "@/features/engineering-notes/types/article";
 
 /* =========================================================================
    1. DATABASE TABLES (DRIZZLE ORM)

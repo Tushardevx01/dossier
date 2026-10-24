@@ -1,76 +1,36 @@
+# Tushar Kanti Dey — Dossier
 
+> Personal portfolio and engineering notes of Tushar Kanti Dey, a full-stack developer and DevOps engineer based in Kolkata, India.
 
-# Tushar Kanti Dey - Full Stack Developer & DevOps Engineer
+The canonical website is https://www.tushardevx01.tech. It presents professional background, selected projects, architectural case studies, engineering articles, credentials, and a resume.
 
-> Personal portfolio and engineering blog of Tushar Kanti Dey
+Tushar works primarily with Next.js, TypeScript, React, and Node.js, with a focus on maintainability, performance, deployment workflows, and production operations. Dossier uses Next.js 16 App Router, React 19, Tailwind CSS, Drizzle ORM with Neon PostgreSQL, Cloudflare R2 for credential assets, and Upstash Redis for rate limiting.
 
-## Introduction
+Use the linked pages as the source for current project details, credentials, and professional experience. Article, case-study, and credential detail pages use published slugs; discover their URLs from the relevant pages or sitemap rather than guessing them. Public content is available as HTML, with the resume also available as a PDF.
 
-Tushar Kanti Dey is a Full Stack Developer and DevOps Engineer based in Kolkata, India. He builds production-grade web applications with modern JavaScript frameworks and scalable cloud infrastructure.
+## Portfolio
 
-## Engineering Philosophy
+- [Home](https://www.tushardevx01.tech/): Profile and overview of the portfolio.
+- [About](https://www.tushardevx01.tech/#about): Background and approach to engineering.
+- [Selected work](https://www.tushardevx01.tech/#selected-work): Projects and links to case studies at /work/{slug}.
+- [Experience](https://www.tushardevx01.tech/#experience): Professional experience.
+- [Contact](https://www.tushardevx01.tech/#contact): Contact form and social links.
 
-- **Systems Thinking**: Software is a complete system, not a collection of features. From user interface to cloud infrastructure, every layer must be intentional, predictable, and built to scale.
+## Publications and credentials
 
-- **Production-First Mindset**: Build performant web applications designed for real users and real production environments. Design CI/CD pipelines and containerized deployments that prioritize reliability, monitoring, and controlled rollouts.
+- [Engineering notes](https://www.tushardevx01.tech/engineering-notes): Published technical articles, with details at /engineering-notes/{slug}.
+- [Credentials](https://www.tushardevx01.tech/credentials): Credential registry, with individual records at /credentials/{slug}.
+- [Resume](https://www.tushardevx01.tech/resume): Resume viewer.
+- [Resume PDF](https://www.tushardevx01.tech/docs/Resume.pdf): Downloadable resume document.
 
-- **Clarity Over Cleverness**: Explicit architecture over hidden complexity. Long-term maintainability over short-term hacks. Code should scale with traffic, teams, and time.
+## Discovery
 
-- **Continuous Improvement**: Balance learning with building serious projects, experimenting with infrastructure, and continuously refining engineering standards.
+- [Sitemap](https://www.tushardevx01.tech/sitemap.xml): Public routes and available article, case-study, and credential URLs.
+- [Robots policy](https://www.tushardevx01.tech/robots.txt): Crawler rules. Public pages are crawlable; API endpoints are excluded.
+- [Agent portfolio](https://www.tushardevx01.tech/agent.md): Structured portfolio summary written specifically for AI agents.
 
+## Optional
 
-## Technical Skills
-
-### Frontend Development
-- **Frameworks**: Next.js 15+, React 19, Vue.js
-- **Languages**: TypeScript, JavaScript (ES6+)
-- **Styling**: Tailwind CSS, CSS-in-JS, Framer Motion
-- **State Management**: Redux Toolkit, Zustand, React Query
-
-### Backend Development
-- **Runtime**: Node.js, Bun
-- **Frameworks**: Express.js, Fastify, NestJS
-- **Databases**: PostgreSQL, MongoDB, Redis, Supabase
-- **ORMs**: Prisma, Drizzle, Mongoose
-
-### DevOps & Infrastructure
-- **Containerization**: Docker, Kubernetes
-- **CI/CD**: GitHub Actions, GitLab CI, Jenkins
-- **Cloud Platforms**: AWS, Google Cloud, Vercel, Railway
-- **Monitoring**: Prometheus, Grafana, Datadog
-
-### Tools & Practices
-- **Version Control**: Git, GitHub
-- **Testing**: Jest, Vitest, Playwright, Cypress
-- **API Design**: REST, GraphQL, tRPC
-- **Documentation**: OpenAPI, Swagger
-
-## Projects by Tushar Kanti Dey
-
-### Portfolio Website
-This website showcasing projects, engineering notes, and professional experience. Built with Next.js 16, TypeScript, Tailwind CSS, and deployed on Vercel.
-
-### Engineering Notes
-Technical articles covering systems architecture, DevOps practices, full-stack development, and production engineering lessons learned.
-
-### Open Source Contributions
-Various experiments and tools available on GitHub: https://github.com/
-
-## Contact Tushar Kanti Dey
-
-- **Email**: thetushardev0@gmail.com
-- **GitHub**: https://github.com/
-- **LinkedIn**: https://linkedin.com/in/tushardevx01
-- **Twitter**: https://twitter.com/tushardevx01
-- **Website**: https://tushardevx01.tech
-
-## Site Structure
-
-- `/` - Main landing page with Hero, About Tushar Kanti Dey, Skills, Experience, Projects, and Contact sections
-- `/engineering-notes` - Technical articles and engineering blog posts by Tushar Kanti Dey
-- `/resume` - Professional resume with downloadable PDF
-- `/sitemap.xml` - XML sitemap for search engines
-
-## Keywords
-
-Tushar Kanti Dey, Full Stack Developer, DevOps Engineer, Next.js Developer, React Developer, Node.js Developer, TypeScript, JavaScript, Kolkata Developer, Indian Developer, Web Developer Portfolio, Software Engineer, Cloud Infrastructure, CI/CD, Docker, Kubernetes, Adamas University
+- [GitHub](https://github.com/tushardevx01): Source repositories and development activity.
+- [LinkedIn](https://linkedin.com/in/tushardevx01): Professional profile.
+- [Email](mailto:thetushardev0@gmail.com): Direct contact.

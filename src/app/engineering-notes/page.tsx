@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 
-import { nasalization } from "@/app/fonts";
-import { Footer } from "@/components/common";
-import { NotesListClient } from "@/components/NotesListClient";
-import NotesBackHandler from "@/components/NotesBackHandler";
-import { JsonLd } from "@/components/shared/JsonLd";
+import { nasalization } from "@/config/fonts";
+import { Footer } from "@/components/layout/Footer";
+import { NotesListClient } from "@/features/engineering-notes/components/NotesListClient";
+import NotesBackHandler from "@/features/engineering-notes/components/NotesBackHandler";
+import { JsonLd } from "@/components/seo/JsonLd";
 import {
   getAllArticles,
   getArticleCategories,
-} from "@/server/repositories/articleLoader";
-import { buildPageMetadata, absoluteUrl } from "@/lib/seo";
+} from "@/server/repositories/articles";
+import { buildPageMetadata, absoluteUrl } from "@/lib/seo/metadata";
 import {
   generateBreadcrumbListStructuredData,
   generateEngineeringNotesItemListStructuredData,
-} from "@/lib/structured-data";
+} from "@/lib/seo/structured-data";
 
 export const revalidate = 60;
 

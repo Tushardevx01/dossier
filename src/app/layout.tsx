@@ -1,7 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 
-import { SITE_URL, defaultSeoKeywords, siteConfig } from "@/lib/site";
+import { SITE_URL, defaultSeoKeywords, siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

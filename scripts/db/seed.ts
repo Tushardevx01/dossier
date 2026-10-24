@@ -88,13 +88,14 @@ export async function seedDatabase() {
       const path = await import("path");
       const fullDataPath = path.join(
         process.cwd(),
-        "src/lib/case-studies-full.json",
+        "src/features/case-studies/data/case-studies-full.json",
       );
       let caseStudiesData = [];
       if (fs.existsSync(fullDataPath)) {
         caseStudiesData = JSON.parse(fs.readFileSync(fullDataPath, "utf8"));
       } else {
-        const { caseStudiesMeta } = await import("@/lib/case-studies-meta");
+        const { caseStudiesMeta } =
+          await import("@/features/case-studies/data/case-studies-meta");
         caseStudiesData = caseStudiesMeta;
       }
       // Neon HTTP does not support interactive transactions. One bulk insert is atomic.

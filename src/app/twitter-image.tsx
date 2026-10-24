@@ -3,7 +3,7 @@ import {
   SocialCardContent,
   SOCIAL_IMAGE_ALT,
   SOCIAL_IMAGE_SIZE,
-} from "@/components/shared/SocialCardContent";
+} from "@/components/seo/SocialCardContent";
 
 export const runtime = "nodejs";
 export const alt = SOCIAL_IMAGE_ALT;

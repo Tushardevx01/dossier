@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/config/site";
 import { getAllCaseStudies } from "@/server/repositories/case-studies";
-import { getAllArticles } from "@/server/repositories/articleLoader";
+import { getAllArticles } from "@/server/repositories/articles";
 import {
   getAllCredentials,
   slugifyTitle,

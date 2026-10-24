@@ -1,4 +1,6 @@
-import { Navbar, Footer, Background } from "@/components/common";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { Background } from "@/components/layout/Background";
 
 export default function CredentialLoading() {
   return (

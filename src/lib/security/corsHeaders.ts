@@ -5,7 +5,7 @@
  * Implements proper CORS pre-flight handling and explicit header configuration.
  */
 
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/config/site";
 
 const TRUSTED_ORIGIN = new URL(SITE_URL).origin;
 

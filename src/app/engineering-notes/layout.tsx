@@ -1,4 +1,4 @@
-import { Navbar } from "@/components/common";
+import { Navbar } from "@/components/layout/Navbar";
 
 export default function EngineeringNotesLayout({
   children,
