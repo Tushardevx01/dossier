@@ -37,7 +37,7 @@ TypeScript and JavaScript end to end. Next.js 16 (App Router) and React 19 for U
 
 ### Full Stack Engineer — AZMTH
 
-- When: 2024-06-01 – Present
+- When: 2024-06-01 – 2026-10-16
 - Where: Remote (India)
 - Site: https://azmth.in/
 - Stack: Next.js, Tailwind CSS, Supabase, Git, Vercel

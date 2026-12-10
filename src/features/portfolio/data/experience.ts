@@ -1,7 +1,7 @@
 export const experienceData = [
   {
     role: "Full Stack Engineer",
-    year: "Jun 2024 - Present",
+    year: "June 2024 - 16 October 2026",
     company: "AZMTH",
     impactSummary:
       "Owned full lifecycle delivery of production applications, from schema and API design to deployment reliability and runtime observability.",
