@@ -6,12 +6,7 @@ import Link from "next/link";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 
-export interface NavbarProps {
-  credentialCount?: number;
-}
-
-export const Navbar = (props: NavbarProps = {}) => {
-  void props;
+export const Navbar = () => {
   const { isScrolled } = useHideOnScroll();
 
   return (

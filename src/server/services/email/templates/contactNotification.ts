@@ -39,8 +39,10 @@ function formatDate(date: Date): string {
 export function generateContactNotificationEmail(
   data: ContactNotificationData,
 ): string {
+  const rawEmail = (data.email || "").trim();
+  const mailtoHref = `mailto:${encodeURIComponent(rawEmail)}`;
   const safeName = escapeHtml(data.name || "Unknown");
-  const safeEmail = escapeHtml(data.email || "");
+  const safeEmail = escapeHtml(rawEmail);
   const safeInquiryType = escapeHtml(data.inquiryType || "General");
   const safeMessage = escapeHtml(data.message || "(No message)");
   const site = "https://tushardevx01.tech";
@@ -119,7 +121,7 @@ export function generateContactNotificationEmail(
                 </tr>
                 <tr>
                   <td class="stack-cell stack-label" style="width:32%;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:11px;line-height:1.4;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:#71717A;">📧 Email</td>
-                  <td class="stack-cell stack-value" style="padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:15px;line-height:1.5;font-weight:600;color:#38BDF8;word-break:break-word;"><a href="mailto:${encodeURIComponent(safeEmail)}" style="color:#38BDF8;text-decoration:none;">${safeEmail}</a></td>
+                  <td class="stack-cell stack-value" style="padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:15px;line-height:1.5;font-weight:600;color:#38BDF8;word-break:break-word;"><a href="${mailtoHref}" style="color:#38BDF8;text-decoration:none;">${safeEmail}</a></td>
                 </tr>
                 <tr>
                   <td class="stack-cell stack-label" style="width:32%;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:11px;line-height:1.4;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:#71717A;">📂 Reason</td>
@@ -145,7 +147,7 @@ export function generateContactNotificationEmail(
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
                 <tr>
                   <td align="center" class="cta-wrap">
-                    <a href="mailto:${encodeURIComponent(safeEmail)}" class="reply-btn" style="display:inline-block;padding:13px 32px;border-radius:12px;background-color:#FFFFFF;color:#000000;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 4px 20px rgba(255,255,255,0.12);letter-spacing:-0.01em;">Reply to Sender &rarr;</a>
+                    <a href="${mailtoHref}" class="reply-btn" style="display:inline-block;padding:13px 32px;border-radius:12px;background-color:#FFFFFF;color:#000000;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 4px 20px rgba(255,255,255,0.12);letter-spacing:-0.01em;">Reply to Sender &rarr;</a>
                   </td>
                 </tr>
                 <tr>
@@ -166,7 +168,7 @@ export function generateContactNotificationEmail(
                     <strong style="color:#FFFFFF;font-size:13px;">Tushar Kanti Dey</strong><br />
                     Full Stack Developer &amp; DevOps Engineer<br />
                     <a href="${site}" style="color:#A1A1AA;text-decoration:none;">${siteLabel}</a><br />
-                    &copy; 2026 All Rights Reserved
+                    &copy; ${new Date().getFullYear()} All Rights Reserved
                   </td>
                 </tr>
               </table>
@@ -179,21 +181,4 @@ export function generateContactNotificationEmail(
   </table>
 </body>
 </html>`;
-}
-
-export function contactNotificationTemplate(
-  name: string,
-  email: string,
-  subject: string,
-  message: string,
-  timestamp: string,
-): string {
-  return generateContactNotificationEmail({
-    name,
-    email,
-    inquiryType: subject,
-    message,
-    requestId: timestamp,
-    submittedAt: formatDate(new Date()),
-  });
 }

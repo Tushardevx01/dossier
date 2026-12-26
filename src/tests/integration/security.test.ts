@@ -145,6 +145,17 @@ describe("security helpers", () => {
     expect(headers.Vary).toBe("Origin");
   });
 
+  it("allows apex domain CORS origin and rejects untrusted origins", () => {
+    expect(
+      getCorsHeaders("https://tushardevx01.tech")[
+        "Access-Control-Allow-Origin"
+      ],
+    ).toBe("https://tushardevx01.tech");
+    expect(
+      getCorsHeaders("https://evil.example")["Access-Control-Allow-Origin"],
+    ).toBe("https://www.tushardevx01.tech");
+  });
+
   it("safely handles circular references in logging metadata without infinite recursion", () => {
     const circular: Record<string, unknown> = {
       name: "test",

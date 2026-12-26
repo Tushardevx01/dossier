@@ -45,19 +45,21 @@ export default async function EngineeringNotesPage() {
       <JsonLd data={breadcrumbSchema} />
       <JsonLd data={itemListSchema} />
       <NotesBackHandler />
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-20 sm:pb-28">
-        <h1
-          className={`${nasalization.className} text-4xl sm:text-6xl lg:text-7xl font-semibold text-white mb-5 sm:mb-6 tracking-tight leading-tight`}
-        >
-          Engineering Notes
-        </h1>
-        <p className="text-base sm:text-lg text-neutral-400 max-w-2xl leading-relaxed">
-          Articles on architecture choices, production trade-offs, and the
-          systems behind web products that stay reliable after launch.
-        </p>
-      </section>
+      <main>
+        <section className="max-w-4xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-20 sm:pb-28">
+          <h1
+            className={`${nasalization.className} text-4xl sm:text-6xl lg:text-7xl font-semibold text-white mb-5 sm:mb-6 tracking-tight leading-tight`}
+          >
+            Engineering Notes
+          </h1>
+          <p className="text-base sm:text-lg text-neutral-400 max-w-2xl leading-relaxed">
+            Articles on architecture choices, production trade-offs, and the
+            systems behind web products that stay reliable after launch.
+          </p>
+        </section>
 
-      <NotesListClient posts={posts} categories={categories} />
+        <NotesListClient posts={posts} categories={categories} />
+      </main>
       <Footer />
     </div>
   );

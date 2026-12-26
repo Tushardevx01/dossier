@@ -21,3 +21,17 @@ export function parseCredentialId(value: string): number | null {
   const id = Number(value);
   return Number.isSafeInteger(id) && id <= 2_147_483_647 ? id : null;
 }
+
+/** Read the first matching string field from FormData, ignoring File objects. */
+export function getFormString(
+  formData: FormData,
+  ...keys: string[]
+): string | null {
+  for (const key of keys) {
+    const value = formData.get(key);
+    if (typeof value === "string") {
+      return value.trim();
+    }
+  }
+  return null;
+}

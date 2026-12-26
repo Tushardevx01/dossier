@@ -92,3 +92,62 @@ export function formatCardDate(dateInput: Date | string): string {
     return String(dateInput);
   }
 }
+
+export function isImageCredentialAsset(
+  url: string | null | undefined,
+): boolean {
+  if (!url) return false;
+  const clean = url.split("?")[0].toLowerCase();
+  return (
+    clean.endsWith(".png") ||
+    clean.endsWith(".jpg") ||
+    clean.endsWith(".jpeg") ||
+    clean.endsWith(".webp") ||
+    clean.endsWith(".gif") ||
+    clean.endsWith(".svg")
+  );
+}
+
+/**
+ * Resolve a credential objectLink (external URL or relative R2 key) to a safe
+ * browser-accessible URL, routing relative R2 keys through the download API.
+ */
+export function resolveCredentialAssetUrl(
+  credentialId: number,
+  objectLink: string | null | undefined,
+  inline = false,
+): string | null {
+  if (!objectLink?.trim()) return null;
+  const trimmed = objectLink.trim();
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  const suffix = inline ? "?inline=true" : "";
+  return `/api/credentials/${credentialId}/download${suffix}`;
+}
+
+/**
+ * Validate and normalize an external verification link to an HTTP(S) URL.
+ * Rejects dangerous URI schemes such as javascript: or data:.
+ */
+export function toSafeHttpUrl(url: string | null | undefined): string | null {
+  if (!url?.trim()) return null;
+  const trimmed = url.trim();
+
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) {
+    return null;
+  }
+
+  const candidate = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+
+  try {
+    const parsed = new URL(candidate);
+    return parsed.protocol === "http:" || parsed.protocol === "https:"
+      ? parsed.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}

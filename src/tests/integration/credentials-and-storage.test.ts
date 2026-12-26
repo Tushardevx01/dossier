@@ -254,6 +254,33 @@ describe("Credential Slug Utilities", () => {
     ).toBe("aws-solutions-architect-associate-saa-c03");
     expect(slugifyTitle("")).toBe("");
   });
+
+  it("resolves credential asset URLs and rejects unsafe verification links", async () => {
+    const { isImageCredentialAsset, resolveCredentialAssetUrl, toSafeHttpUrl } =
+      await import("@/features/credentials/lib/credential-utils");
+
+    expect(isImageCredentialAsset("credentials/12/cert.png?v=1")).toBe(true);
+    expect(isImageCredentialAsset("credentials/12/cert.pdf")).toBe(false);
+
+    expect(resolveCredentialAssetUrl(12, "credentials/12/cert.png", true)).toBe(
+      "/api/credentials/12/download?inline=true",
+    );
+    expect(
+      resolveCredentialAssetUrl(12, "https://cdn.example.com/cert.png", true),
+    ).toBe("https://cdn.example.com/cert.png");
+    expect(
+      resolveCredentialAssetUrl(12, "credentials/12/cert.pdf", false),
+    ).toBe("/api/credentials/12/download");
+
+    expect(toSafeHttpUrl("javascript:alert(1)")).toBeNull();
+    expect(toSafeHttpUrl("data:text/html,xss")).toBeNull();
+    expect(toSafeHttpUrl("example.com/verify")).toBe(
+      "https://example.com/verify",
+    );
+    expect(toSafeHttpUrl("https://credly.com/badges/123")).toBe(
+      "https://credly.com/badges/123",
+    );
+  });
 });
 
 describe("Credential Schema Validation", () => {

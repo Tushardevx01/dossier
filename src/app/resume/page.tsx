@@ -3,8 +3,6 @@ import { ResumePage } from "@/features/resume/components/ResumePage";
 import { resumeKeywords } from "@/features/resume/data/keywords";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
-import { getCredentialsCount } from "@/server/repositories/credentials";
-
 export const revalidate = 60;
 
 export const metadata: Metadata = {
@@ -18,7 +16,6 @@ export const metadata: Metadata = {
   }),
 };
 
-export default async function Resume() {
-  const credentialCount = await getCredentialsCount();
-  return <ResumePage credentialCount={credentialCount} />;
+export default function Resume() {
+  return <ResumePage />;
 }

@@ -35,11 +35,17 @@ export function ArticleHero({ post }: ArticleHeroProps) {
           <div className="flex items-center gap-4">
             <span className="text-sm text-zinc-400">
               <time dateTime={post.date}>
-                {new Date(post.date).toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
+                {(() => {
+                  const parsed = new Date(post.date);
+                  return Number.isNaN(parsed.getTime())
+                    ? post.date
+                    : parsed.toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                        timeZone: "UTC",
+                      });
+                })()}
               </time>
             </span>
             <div className="w-1 h-1 rounded-full bg-zinc-700" />

@@ -13,6 +13,7 @@ import {
   readCredentialJson,
   readCredentialForm,
   parseCredentialId,
+  getFormString,
 } from "@/server/services/credentials/payload";
 import { PayloadTooLargeError } from "@/server/http/body";
 import {
@@ -45,7 +46,20 @@ interface RouteContext {
 /**
  * GET /api/credentials/:id
  */
-export async function GET(_request: NextRequest, context: RouteContext) {
+export async function GET(request: NextRequest, context: RouteContext) {
+  const ip = extractClientIdentifier(request);
+  const rlKey = createRateLimitKey("credentials_get_one", ip);
+  const rl = await checkRateLimit(rlKey, 60, 60000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: { code: "RATE_LIMITED", message: "Too many requests" },
+      },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } },
+    );
+  }
+
   const { id } = await context.params;
   const numId = parseCredentialId(id);
 
@@ -159,29 +173,25 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       const updateData: Record<string, unknown> = {};
 
       if (formData.has("title"))
-        updateData.title = formData.get("title")?.toString().trim();
+        updateData.title = getFormString(formData, "title") ?? "";
       if (formData.has("slug"))
-        updateData.slug = formData.get("slug")?.toString().trim();
+        updateData.slug = getFormString(formData, "slug") ?? "";
       if (formData.has("issuer"))
-        updateData.issuer = formData.get("issuer")?.toString().trim();
+        updateData.issuer = getFormString(formData, "issuer") ?? "";
       if (formData.has("objectLink"))
-        updateData.objectLink = formData.get("objectLink")?.toString().trim();
+        updateData.objectLink = getFormString(formData, "objectLink") ?? "";
       if (formData.has("description"))
-        updateData.description =
-          formData.get("description")?.toString().trim() || null;
+        updateData.description = getFormString(formData, "description") || null;
       if (formData.has("credentialLink"))
         updateData.credentialLink =
-          formData.get("credentialLink")?.toString().trim() || null;
+          getFormString(formData, "credentialLink") || null;
       if (formData.has("verificationUrl"))
         updateData.credentialLink =
-          formData.get("verificationUrl")?.toString().trim() || null;
+          getFormString(formData, "verificationUrl") || null;
 
       if (formData.has("issueDate") || formData.has("issuedAt")) {
-        const dateStr =
-          (formData.get("issueDate") || formData.get("issuedAt"))
-            ?.toString()
-            .trim() || "";
-        updateData.issueDate = dateStr;
+        updateData.issueDate =
+          getFormString(formData, "issueDate", "issuedAt") || "";
       }
 
       // Check for replacement certificate file
@@ -274,6 +284,18 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       }
     } catch (uploadErr) {
       await Promise.allSettled(newlyUploadedKeys.map((k) => deleteFromR2(k)));
+      if (uploadErr instanceof z.ZodError) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: {
+              code: "VALIDATION_FAILED",
+              issues: uploadErr.issues,
+            },
+          },
+          { status: 400 },
+        );
+      }
       logger.error("Error processing multipart credential payload", {
         id: numId,
         error: uploadErr,
@@ -466,7 +488,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
   const r2DeletionErrors: string[] = [];
   if (existing.objectLink) {
     const res = await deleteFromR2(existing.objectLink);
-    if (!res.success && isR2Configured()) {
+    if (!res.success && res.key && isR2Configured()) {
       r2DeletionErrors.push(`Failed to remove certificate file: ${res.key}`);
     }
   }

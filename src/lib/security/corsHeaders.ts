@@ -8,6 +8,11 @@
 import { SITE_URL } from "@/config/site";
 
 const TRUSTED_ORIGIN = new URL(SITE_URL).origin;
+const TRUSTED_ORIGINS = new Set([
+  TRUSTED_ORIGIN,
+  "https://tushardevx01.tech",
+  "https://www.tushardevx01.tech",
+]);
 
 function parseOrigin(value?: string | null): string | null {
   if (!value) return null;
@@ -19,6 +24,35 @@ function parseOrigin(value?: string | null): string | null {
   }
 }
 
+function isAllowedCorsOrigin(origin: string | null): origin is string {
+  if (!origin) return false;
+  if (TRUSTED_ORIGINS.has(origin)) return true;
+
+  if (process.env.NODE_ENV !== "production") {
+    try {
+      const host = new URL(origin).hostname;
+      if (host === "localhost" || host === "127.0.0.1" || host === "::1") {
+        return true;
+      }
+    } catch {
+      return false;
+    }
+  }
+
+  if (process.env.VERCEL === "1") {
+    const vercelHosts = [
+      process.env.VERCEL_URL,
+      process.env.VERCEL_PROJECT_PRODUCTION_URL,
+      process.env.VERCEL_BRANCH_URL,
+    ].filter(Boolean);
+    if (vercelHosts.some((host) => origin === `https://${host}`)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 /**
  * Get CORS headers for API responses
  *
@@ -27,11 +61,11 @@ function parseOrigin(value?: string | null): string | null {
  */
 export function getCorsHeaders(origin?: string | null): Record<string, string> {
   const requestOrigin = parseOrigin(origin);
-  const isAllowedOrigin = requestOrigin === TRUSTED_ORIGIN;
 
   return {
-    "Access-Control-Allow-Origin":
-      isAllowedOrigin && requestOrigin ? requestOrigin : TRUSTED_ORIGIN,
+    "Access-Control-Allow-Origin": isAllowedCorsOrigin(requestOrigin)
+      ? requestOrigin
+      : TRUSTED_ORIGIN,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, X-Requested-With",
     "Access-Control-Max-Age": "86400", // 24 hours

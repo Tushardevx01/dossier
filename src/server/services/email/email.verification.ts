@@ -6,8 +6,8 @@ import "server-only";
  * Validates email addresses via external API.
  * Handles timeouts and errors gracefully.
  *
- * SECURITY: API key is passed in request body/headers, not in URL query parameters,
- * to prevent exposure in logs, referrer headers, or browser history.
+ * SECURITY: QuickEmailVerification v1 authenticates via the `apikey` query
+ * parameter on server-to-server requests; never log the full request URL.
  */
 
 import { logger } from "@/lib/logger";
@@ -43,7 +43,6 @@ export async function verifyEmailAddress(
       method: "GET",
       headers: {
         Accept: "application/json",
-        Authorization: `Bearer ${apiKey}`,
       },
       signal: controller.signal,
       cache: "no-store",

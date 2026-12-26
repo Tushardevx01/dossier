@@ -333,12 +333,12 @@ export async function getNoteCount(): Promise<number> {
     const db = getDb();
 
     const result = await db
-      .select({ count: sql<number>`count(*)` })
+      .select({ count: sql<number>`count(*)::int` })
       .from(engineeringNotes)
       .where(eq(engineeringNotes.published, true))
       .then((rows: Array<{ count: number }>) => rows[0]);
 
-    return result?.count ?? 0;
+    return Number(result?.count ?? 0);
   } catch (error) {
     console.warn("Failed to query note count from DB:", error);
     return 0;

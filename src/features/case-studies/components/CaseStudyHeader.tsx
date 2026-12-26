@@ -32,7 +32,11 @@ export const CaseStudyHeader: React.FC<CaseStudyHeaderProps> = ({
   const status = project?.status || "Active";
   const techStack = project?.technologies || meta.tags;
   const githubUrl = project?.githubUrl || project?.github_link;
-  const liveUrl = project?.liveUrl || project?.demo;
+  const rawLiveUrl = project?.liveUrl || project?.demo;
+  const liveUrl =
+    rawLiveUrl && rawLiveUrl !== githubUrl && !rawLiveUrl.includes("github.com")
+      ? rawLiveUrl
+      : undefined;
 
   return (
     <header className="space-y-8 pb-10">

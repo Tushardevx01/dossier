@@ -49,9 +49,7 @@ const Contact = dynamic(() =>
 
 const PRELOADER_DURATION_MS = 1500;
 
-export function HomePageShell({
-  credentialCount,
-}: { credentialCount?: number } = {}) {
+export function HomePageShell() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -84,7 +82,7 @@ export function HomePageShell({
   return (
     <div className="min-h-screen relative">
       <Background />
-      <Navbar credentialCount={credentialCount} />
+      <Navbar />
       <main>
         <Hero />
         <About />

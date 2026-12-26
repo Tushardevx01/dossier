@@ -12,6 +12,11 @@ import { getCredentialById } from "@/server/repositories/credentials";
 import { getR2Object, extractR2Key } from "@/server/storage/r2";
 import { logger } from "@/lib/logger";
 import { parseCredentialId } from "@/server/services/credentials/payload";
+import {
+  checkRateLimit,
+  createRateLimitKey,
+} from "@/server/security/rateLimit";
+import { extractClientIdentifier } from "@/server/security/request";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,7 +25,20 @@ interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
-export async function GET(_request: NextRequest, context: RouteContext) {
+export async function GET(request: NextRequest, context: RouteContext) {
+  const ip = extractClientIdentifier(request);
+  const rlKey = createRateLimitKey("credentials_download", ip);
+  const rl = await checkRateLimit(rlKey, 60, 60000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: { code: "RATE_LIMITED", message: "Too many requests" },
+      },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } },
+    );
+  }
+
   const { id } = await context.params;
   const numId = parseCredentialId(id);
 
@@ -77,7 +95,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
         extension = "webp";
       }
       const safeFilename = `${rawBase.replace(/[^a-zA-Z0-9_.-]/g, "_").replace(/\.+/g, ".")}.${extension}`;
-      const isInline = _request.nextUrl.searchParams.get("inline") === "true";
+      const isInline = request.nextUrl.searchParams.get("inline") === "true";
       const disposition = isInline ? "inline" : "attachment";
       const headers = new Headers();
       const allowedTypes = [

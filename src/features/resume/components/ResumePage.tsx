@@ -15,9 +15,7 @@ import { nasalization } from "@/config/fonts";
 
 const PDFViewer = dynamic(() => import("./PDFViewer"), { ssr: false });
 
-export function ResumePage({
-  credentialCount,
-}: { credentialCount?: number } = {}) {
+export function ResumePage() {
   const previewRef = useRef<HTMLDivElement | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -75,9 +73,9 @@ export function ResumePage({
       className={`min-h-screen selection:bg-primary/20 ${nasalization.className}`}
     >
       <Background />
-      <Navbar credentialCount={credentialCount} />
+      <Navbar />
 
-      <div className="container mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-16 sm:pb-20">
+      <main className="container mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-16 sm:pb-20">
         <motion.div
           className="flex flex-col md:flex-row justify-between items-center gap-6 mb-12"
           initial={{ opacity: 0, y: -20 }}
@@ -188,9 +186,9 @@ export function ResumePage({
             <PDFViewer pdfUrl={PDF_URL} />
           </div>
         </motion.div>
+      </main>
 
-        <Footer />
-      </div>
+      <Footer />
     </div>
   );
 }

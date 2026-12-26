@@ -37,25 +37,27 @@ export default async function CredentialsPage() {
   return (
     <div className="min-h-screen bg-black text-white selection:bg-primary/20">
       <Background />
-      <Navbar credentialCount={credentialsList.length} />
+      <Navbar />
       <JsonLd data={breadcrumbsSchema} />
 
-      {/* Header Section (matching 2-column grid layout & proportions) */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-10 sm:pb-12">
-        <h1
-          className={`${nasalization.className} text-4xl sm:text-6xl lg:text-7xl font-semibold text-white mb-5 sm:mb-6 tracking-tight leading-tight`}
-        >
-          Credentials
-        </h1>
+      <main>
+        {/* Header Section (matching 2-column grid layout & proportions) */}
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-10 sm:pb-12">
+          <h1
+            className={`${nasalization.className} text-4xl sm:text-6xl lg:text-7xl font-semibold text-white mb-5 sm:mb-6 tracking-tight leading-tight`}
+          >
+            Credentials
+          </h1>
 
-        <p className="text-base sm:text-lg text-neutral-400 max-w-2xl leading-relaxed">
-          A structured archive of verified technical certifications and
-          engineering credentials.
-        </p>
-      </section>
+          <p className="text-base sm:text-lg text-neutral-400 max-w-2xl leading-relaxed">
+            A structured archive of verified technical certifications and
+            engineering credentials.
+          </p>
+        </section>
 
-      {/* Registry Controls & Records List */}
-      <CredentialsRegistry credentials={credentialsList} />
+        {/* Registry Controls & Records List */}
+        <CredentialsRegistry credentials={credentialsList} />
+      </main>
 
       <Footer />
     </div>

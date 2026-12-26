@@ -37,6 +37,7 @@ export const dynamic = "force-dynamic";
 function jsonResponse(
   payload: Record<string, unknown>,
   status: number,
+  origin?: string | null,
   headers?: Record<string, string>,
 ) {
   return NextResponse.json(payload, {
@@ -46,14 +47,18 @@ function jsonResponse(
         "Cache-Control": "no-store",
         "X-Robots-Tag": "noindex, nofollow",
       },
-      getCorsHeaders(),
+      getCorsHeaders(origin),
       getSecurityHeaders(),
       headers ?? {},
     ),
   });
 }
 
-function errorResponse(error: AppError, requestId: string) {
+function errorResponse(
+  error: AppError,
+  requestId: string,
+  origin?: string | null,
+) {
   const retryAfterSeconds = Number(error.meta?.retryAfter);
   const retryAfterHeader =
     error.code === "RATE_LIMIT_EXCEEDED" &&
@@ -69,6 +74,7 @@ function errorResponse(error: AppError, requestId: string) {
       requestId,
     },
     error.statusCode,
+    origin,
     retryAfterHeader,
   );
 }
@@ -77,6 +83,7 @@ function errorResponse(error: AppError, requestId: string) {
 
 export async function POST(request: NextRequest) {
   const requestId = generateRequestId();
+  const origin = request.headers.get("origin");
 
   try {
     const contentLength = request.headers.get("content-length");
@@ -84,16 +91,18 @@ export async function POST(request: NextRequest) {
       return jsonResponse(
         { error: "Invalid request payload", requestId },
         413,
-        {
-          "X-Robots-Tag": "noindex, nofollow",
-        },
+        origin,
       );
     }
 
     // Origin check (CSRF protection)
     if (!isOriginAllowed(request.headers)) {
       logger.warn("Forbidden origin", { requestId });
-      return jsonResponse({ error: "Forbidden origin", requestId }, 403);
+      return jsonResponse(
+        { error: "Forbidden origin", requestId },
+        403,
+        origin,
+      );
     }
 
     // CSRF token check (Double Submit Cookie pattern)
@@ -105,9 +114,7 @@ export async function POST(request: NextRequest) {
       return jsonResponse(
         { error: "Unsupported content type", requestId },
         415,
-        {
-          "X-Robots-Tag": "noindex, nofollow",
-        },
+        origin,
       );
     }
 
@@ -117,9 +124,7 @@ export async function POST(request: NextRequest) {
       return jsonResponse(
         { error: "Invalid request payload", requestId },
         400,
-        {
-          "X-Robots-Tag": "noindex, nofollow",
-        },
+        origin,
       );
     }
 
@@ -128,15 +133,19 @@ export async function POST(request: NextRequest) {
     try {
       body = JSON.parse(rawBody);
     } catch {
-      return jsonResponse({ error: "Malformed JSON payload", requestId }, 400, {
-        "X-Robots-Tag": "noindex, nofollow",
-      });
+      return jsonResponse(
+        { error: "Malformed JSON payload", requestId },
+        400,
+        origin,
+      );
     }
 
     if (!body || typeof body !== "object") {
-      return jsonResponse({ error: "Invalid input data", requestId }, 400, {
-        "X-Robots-Tag": "noindex, nofollow",
-      });
+      return jsonResponse(
+        { error: "Invalid input data", requestId },
+        400,
+        origin,
+      );
     }
 
     // Validate CSRF token from request body against cookie
@@ -145,7 +154,11 @@ export async function POST(request: NextRequest) {
 
     if (!validateCsrfToken(csrfCookieToken, csrfBodyToken)) {
       logger.warn("CSRF validation failed", { requestId });
-      return jsonResponse({ error: "CSRF validation failed", requestId }, 403);
+      return jsonResponse(
+        { error: "CSRF validation failed", requestId },
+        403,
+        origin,
+      );
     }
 
     // Get config
@@ -162,9 +175,7 @@ export async function POST(request: NextRequest) {
       return jsonResponse(
         { error: "Server configuration error", requestId },
         500,
-        {
-          "X-Robots-Tag": "noindex, nofollow",
-        },
+        origin,
       );
     }
 
@@ -179,13 +190,13 @@ export async function POST(request: NextRequest) {
     );
 
     if (result.success) {
-      return jsonResponse({ message: result.message, requestId }, 200);
+      return jsonResponse({ message: result.message, requestId }, 200, origin);
     }
 
-    return errorResponse(result.error, requestId);
+    return errorResponse(result.error, requestId, origin);
   } catch (error) {
     if (error instanceof PayloadTooLargeError) {
-      return jsonResponse({ error: error.message, requestId }, 413);
+      return jsonResponse({ error: error.message, requestId }, 413, origin);
     }
     logger.exception(
       error instanceof Error ? error : new Error("Unhandled /api/send failure"),
@@ -194,8 +205,10 @@ export async function POST(request: NextRequest) {
       },
     );
 
-    return jsonResponse({ error: "Internal server error", requestId }, 500, {
-      "X-Robots-Tag": "noindex, nofollow",
-    });
+    return jsonResponse(
+      { error: "Internal server error", requestId },
+      500,
+      origin,
+    );
   }
 }

@@ -70,8 +70,6 @@ Dossier is designed as an architectural showcase of production full-stack engine
 
 ```text
 dossier/
-├── docs/
-│   └── architecture.md         # Folder ownership and dependency boundaries
 ├── public/                     # Public images, icons, resume, llms.txt, seo.txt
 ├── migrations/                 # Drizzle SQL migrations and snapshots
 ├── scripts/db/                 # Explicit database seed scripts
@@ -121,7 +119,7 @@ dossier/
 └── tsconfig.json
 ```
 
-See [Architecture](docs/architecture.md) for dependency rules and placement examples. Unit tests live beside their modules; integration tests live in `src/tests/integration/`.
+Unit tests live beside their modules; integration tests live in `src/tests/integration/`.
 
 ## 🚀 Getting Started
 
@@ -224,7 +222,7 @@ npm run db:studio
 
 Run `npm run check` before submitting changes. CI also builds with `SKIP_DB_BUILD=true`; this validates compilation without a live database, but does not verify database content or external email/storage delivery. Use a normal database-connected build for deployment, since an offline build can prerender empty database-backed pages.
 
-The contact service supports SMTP or `RESEND_API_KEY` with optional `RESEND_FROM`. Production rate-limited endpoints reject requests when Redis is missing or unavailable. Configure `R2_PUBLIC_URL` to your actual owned asset origin when using public URLs; external URLs are never mapped into your bucket for deletion.
+The contact service supports SMTP or `RESEND_API_KEY` with optional `RESEND_FROM`. By default, rate-limited endpoints fall back to in-memory limiting when Redis is unavailable; set `RATE_LIMIT_FAIL_CLOSED=true` in production to reject requests instead. Configure `R2_PUBLIC_URL` to your actual owned asset origin when using public URLs; external URLs are never mapped into your bucket for deletion.
 
 | Command                | Action                                                        |
 | ---------------------- | ------------------------------------------------------------- |
@@ -246,12 +244,12 @@ All API routes are served under `/api` with strict HTTP method guards and rate l
 | Method   | Endpoint                        | Description                                          | Security / Guard                           |
 | -------- | ------------------------------- | ---------------------------------------------------- | ------------------------------------------ |
 | `POST`   | `/api/send`                     | Submits contact messages with SMTP delivery          | CSRF Token, Rate Limit, Input Sanitization |
-| `GET`    | `/api/credentials`              | Retrieves paginated verified credential registry     | Edge Cached, Public                        |
+| `GET`    | `/api/credentials`              | Retrieves verified credential registry               | Public, Rate Limited                       |
 | `POST`   | `/api/credentials`              | Creates a verified credential record & uploads to R2 | `ADMIN_API_KEY` Required (Timing-Safe)     |
-| `GET`    | `/api/credentials/:id`          | Fetches single credential details by identifier      | Public                                     |
+| `GET`    | `/api/credentials/:id`          | Fetches single credential details by identifier      | Public, Rate Limited                       |
 | `PATCH`  | `/api/credentials/:id`          | Updates credential metadata or asset object          | `ADMIN_API_KEY` Required                   |
 | `DELETE` | `/api/credentials/:id`          | Removes credential record and Purges R2 object       | `ADMIN_API_KEY` Required                   |
-| `GET`    | `/api/credentials/:id/download` | Streams credential PDF/image directly with MIME type | Rate Limited                               |
+| `GET`    | `/api/credentials/:id/download` | Streams credential PDF/image directly with MIME type | Public, Rate Limited                       |
 | `GET`    | `/api/health`                   | Liveness & database connection health probe          | Public                                     |
 | `GET`    | `/api/version`                  | Returns Git SHA and deployment environment info      | Public                                     |
 

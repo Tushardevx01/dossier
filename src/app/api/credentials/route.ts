@@ -11,6 +11,7 @@ import { z } from "zod";
 import {
   readCredentialJson,
   readCredentialForm,
+  getFormString,
 } from "@/server/services/credentials/payload";
 import { PayloadTooLargeError } from "@/server/http/body";
 import {
@@ -48,7 +49,10 @@ export async function GET(request: NextRequest) {
     const rl = await checkRateLimit(rlKey, 60, 60000); // 60 per minute
     if (!rl.allowed) {
       return NextResponse.json(
-        { success: false, error: "Too many requests" },
+        {
+          success: false,
+          error: { code: "RATE_LIMITED", message: "Too many requests" },
+        },
         {
           status: 429,
           headers: { "Retry-After": String(rl.retryAfterSeconds) },
@@ -89,7 +93,10 @@ export async function POST(request: NextRequest) {
   const rl = await checkRateLimit(rlKey, 30, 60000);
   if (!rl.allowed) {
     return NextResponse.json(
-      { success: false, error: "Too many requests" },
+      {
+        success: false,
+        error: { code: "RATE_LIMITED", message: "Too many requests" },
+      },
       { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } },
     );
   }
@@ -118,22 +125,15 @@ export async function POST(request: NextRequest) {
     try {
       const formData = await readCredentialForm(request);
 
-      const title = formData.get("title")?.toString().trim() || "";
-      const issuer = formData.get("issuer")?.toString().trim() || "";
-      const description =
-        formData.get("description")?.toString().trim() || null;
+      const title = getFormString(formData, "title") || "";
+      const issuer = getFormString(formData, "issuer") || "";
+      const description = getFormString(formData, "description") || null;
       const issueDateStr =
-        (formData.get("issueDate") || formData.get("issuedAt"))
-          ?.toString()
-          .trim() || "";
+        getFormString(formData, "issueDate", "issuedAt") || "";
       const credentialLink =
-        (formData.get("credentialLink") || formData.get("verificationUrl"))
-          ?.toString()
-          .trim() || null;
+        getFormString(formData, "credentialLink", "verificationUrl") || null;
       let objectLink =
-        (formData.get("objectLink") || formData.get("certificateUrl"))
-          ?.toString()
-          .trim() || null;
+        getFormString(formData, "objectLink", "certificateUrl") || null;
 
       // Validate required inputs
       if (!title || !issuer || !issueDateStr) {
@@ -226,7 +226,7 @@ export async function POST(request: NextRequest) {
         objectLink,
         credentialLink,
         description,
-        slug: formData.get("slug")?.toString().trim() || slugifyTitle(title),
+        slug: getFormString(formData, "slug") || slugifyTitle(title),
       });
 
       // 3. Save to database
@@ -285,6 +285,19 @@ export async function POST(request: NextRequest) {
     } catch (error) {
       // Clean up any uploaded files on general error
       await Promise.allSettled(uploadedR2Keys.map((key) => deleteFromR2(key)));
+
+      if (error instanceof z.ZodError) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: {
+              code: "VALIDATION_FAILED",
+              issues: error.issues,
+            },
+          },
+          { status: 400 },
+        );
+      }
 
       return NextResponse.json(
         {

@@ -35,7 +35,6 @@ export function generatePersonStructuredData() {
       siteConfig.social.instagram,
       siteConfig.social.twitter,
       "https://dev.to/tushardevx01",
-      "https://www.tushardevx01.tech/azmth",
     ],
     knowsAbout: [
       "Next.js",
@@ -129,7 +128,9 @@ export function generateSoftwareApplicationStructuredData(project: Project) {
       "@id": PERSON_ID,
     },
     url: `${SITE_URL}/work/${project.slug}`,
-    sameAs: [project.github_link, ...(project.demo ? [project.demo] : [])],
+    sameAs: Array.from(
+      new Set([project.github_link, ...(project.demo ? [project.demo] : [])]),
+    ),
     keywords: project.tech.join(", "),
   };
 }

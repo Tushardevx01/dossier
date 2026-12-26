@@ -19,8 +19,6 @@ import {
   generateWebsiteStructuredData,
 } from "@/lib/seo/structured-data";
 
-import { getCredentialsCount } from "@/server/repositories/credentials";
-
 export const revalidate = 60;
 
 export const metadata: Metadata = {
@@ -32,10 +30,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [latestNotes, credentialCount] = await Promise.all([
-    getAllArticles().then((notes) => notes.slice(0, 6)),
-    getCredentialsCount(),
-  ]);
+  const latestNotes = await getAllArticles().then((notes) => notes.slice(0, 6));
   const featuredProject = projectsData[0];
 
   const homepageSchemas = [
@@ -51,7 +46,7 @@ export default async function Home() {
       {homepageSchemas.map((schema, index) => (
         <JsonLd key={index} data={schema} />
       ))}
-      <HomePageShell credentialCount={credentialCount} />
+      <HomePageShell />
     </>
   );
 }

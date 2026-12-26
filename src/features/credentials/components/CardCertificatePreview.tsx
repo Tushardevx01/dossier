@@ -4,24 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { LuAward } from "react-icons/lu";
 import type { Credential } from "@/server/db/schema";
+import {
+  isImageCredentialAsset,
+  resolveCredentialAssetUrl,
+} from "@/features/credentials/lib/credential-utils";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 
 if (typeof window !== "undefined") {
   pdfjs.GlobalWorkerOptions.workerSrc = "/api/pdf-worker";
-}
-
-function isImageUrl(url: string | null | undefined): boolean {
-  if (!url) return false;
-  const clean = url.split("?")[0].toLowerCase();
-  return (
-    clean.endsWith(".png") ||
-    clean.endsWith(".jpg") ||
-    clean.endsWith(".jpeg") ||
-    clean.endsWith(".webp") ||
-    clean.endsWith(".gif") ||
-    clean.endsWith(".svg")
-  );
 }
 
 export function CardCertificatePreview({
@@ -47,10 +38,9 @@ export function CardCertificatePreview({
     return () => observer.disconnect();
   }, []);
 
-  const displayImage =
-    credential.objectLink && isImageUrl(credential.objectLink)
-      ? credential.objectLink
-      : null;
+  const displayImage = isImageCredentialAsset(credential.objectLink)
+    ? resolveCredentialAssetUrl(credential.id, credential.objectLink, true)
+    : null;
 
   const pdfUrl = credential.objectLink
     ? `/api/credentials/${credential.id}/download?inline=true`

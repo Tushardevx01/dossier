@@ -1,6 +1,8 @@
 import "./globals.css";
 import type { Metadata } from "next";
+import { Toaster } from "sonner";
 
+import { nasalization, quentine } from "@/config/fonts";
 import { SITE_URL, defaultSeoKeywords, siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -72,8 +74,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth" data-scroll-behavior="smooth">
-      <body className="font-sans antialiased">
-        <main>{children}</main>
+      <body
+        className={`${nasalization.variable} ${quentine.variable} font-sans antialiased`}
+      >
+        {children}
+        <Toaster position="bottom-right" richColors closeButton />
       </body>
     </html>
   );

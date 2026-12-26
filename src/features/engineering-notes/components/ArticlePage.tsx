@@ -12,6 +12,7 @@ import type { ArticlePost } from "@/features/engineering-notes/types/article";
 import { ArticleHero } from "@/features/engineering-notes/components/ArticleHero";
 import { ArticleToc } from "@/features/engineering-notes/components/ArticleToc";
 import { PrismHighlighter } from "@/components/content/PrismHighlighter";
+import { normalizeArray } from "@/lib/data-normalization";
 import { sanitizeHtml } from "@/lib/sanitize";
 
 interface ArticlePageProps {
@@ -29,35 +30,40 @@ export function ArticlePage({ post, slug }: ArticlePageProps) {
 
   return (
     <div className="min-h-screen bg-black">
-      {/* Hero Section */}
-      <ArticleHero post={post} />
+      <main>
+        {/* Hero Section */}
+        <ArticleHero post={post} />
 
-      {/* Sticky TOC on Desktop (client island) */}
-      <ArticleToc containerSelector=".article-content" headingLevels={[2, 3]} />
+        {/* Sticky TOC on Desktop (client island) */}
+        <ArticleToc
+          containerSelector=".article-content"
+          headingLevels={[2, 3]}
+        />
 
-      {/* Main Content (client island handles Prism highlighting only) */}
-      <PrismHighlighter slug={slug}>
-        <div className="pt-8 pb-20 md:pt-10 md:pb-24">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            {/* Main Article Content */}
-            <article className="article-content space-y-8">
-              <div dangerouslySetInnerHTML={{ __html: safeHtml }} />
-            </article>
+        {/* Main Content (client island handles Prism highlighting only) */}
+        <PrismHighlighter slug={slug}>
+          <div className="pt-8 pb-20 md:pt-10 md:pb-24">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+              {/* Main Article Content */}
+              <article className="article-content space-y-8">
+                <div dangerouslySetInnerHTML={{ __html: safeHtml }} />
+              </article>
 
-            {/* Takeaways Section */}
-            <TakeawaysSection takeaways={post.whatILearned} />
+              {/* Takeaways Section */}
+              <TakeawaysSection takeaways={post.whatILearned} />
 
-            {/* Improvements Section */}
-            {Array.isArray(post.improvements) &&
-              post.improvements.length > 0 && (
-                <>
-                  <div className="h-16 md:h-20" />
-                  <ImprovementsSection improvements={post.improvements} />
-                </>
-              )}
+              {/* Improvements Section */}
+              {Array.isArray(post.improvements) &&
+                post.improvements.length > 0 && (
+                  <>
+                    <div className="h-16 md:h-20" />
+                    <ImprovementsSection improvements={post.improvements} />
+                  </>
+                )}
+            </div>
           </div>
-        </div>
-      </PrismHighlighter>
+        </PrismHighlighter>
+      </main>
 
       {/* Footer */}
       <ArticleFooter />
@@ -107,8 +113,7 @@ function ImprovementsSection({
 }: {
   improvements: string[] | string | null | undefined;
 }) {
-  // Normalize improvements: handle both array and stringified cases
-  const normalizedImprovements = normalizeStringArray(improvements);
+  const normalizedImprovements = normalizeArray(improvements);
 
   if (normalizedImprovements.length === 0) {
     return null;
@@ -137,47 +142,6 @@ function ImprovementsSection({
       </div>
     </section>
   );
-}
-
-/**
- * Utility: Safely parse and normalize string arrays
- *
- * Handles both:
- * - Proper arrays: ['item1', 'item2']
- * - JSON stringified: '["item1", "item2"]'
- * - Invalid/null/empty cases
- */
-function normalizeStringArray(
-  value: string[] | string | null | undefined,
-): string[] {
-  if (!value) return [];
-
-  // Already an array
-  if (Array.isArray(value)) {
-    return value.filter((item): item is string => typeof item === "string");
-  }
-
-  // Try to parse if it's a stringified JSON array
-  if (typeof value === "string") {
-    // If it doesn't start with '[', it's not stringified JSON
-    if (!value.startsWith("[")) {
-      return [];
-    }
-
-    try {
-      const parsed = JSON.parse(value);
-      if (Array.isArray(parsed)) {
-        return parsed.filter(
-          (item): item is string => typeof item === "string",
-        );
-      }
-    } catch {
-      // Invalid JSON, return empty array
-      return [];
-    }
-  }
-
-  return [];
 }
 
 /**

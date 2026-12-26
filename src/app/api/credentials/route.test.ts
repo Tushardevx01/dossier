@@ -3,8 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createCredential } from "@/server/repositories/credentials";
+import { checkRateLimit } from "@/server/security/rateLimit";
 import { deleteFromR2 } from "@/server/storage/r2";
-import { POST } from "./route";
+import { GET, POST } from "./route";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/server/security/auth", () => ({
@@ -46,7 +47,14 @@ function uploadRequest() {
 }
 
 describe("credential upload compensation", () => {
-  beforeEach(() => vi.resetAllMocks());
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.mocked(checkRateLimit).mockResolvedValue({
+      allowed: true,
+      remaining: 59,
+      retryAfterSeconds: 60,
+    });
+  });
 
   it("removes the uploaded asset when the database insert fails", async () => {
     vi.mocked(createCredential).mockRejectedValue(
@@ -68,5 +76,23 @@ describe("credential upload compensation", () => {
     expect(response.status).toBe(500);
     expect(createCredential).toHaveBeenCalledOnce();
     expect(deleteFromR2).not.toHaveBeenCalled();
+  });
+
+  it("returns structured 429 error when GET is rate-limited", async () => {
+    vi.mocked(checkRateLimit).mockResolvedValue({
+      allowed: false,
+      remaining: 0,
+      retryAfterSeconds: 42,
+    });
+    const response = await GET(
+      new NextRequest("https://example.com/api/credentials"),
+    );
+    expect(response.status).toBe(429);
+    expect(response.headers.get("Retry-After")).toBe("42");
+    const body = await response.json();
+    expect(body).toEqual({
+      success: false,
+      error: { code: "RATE_LIMITED", message: "Too many requests" },
+    });
   });
 });

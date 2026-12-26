@@ -4,6 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { LuFileText, LuExternalLink } from "react-icons/lu";
 import type { Credential } from "@/server/db/schema";
+import {
+  isImageCredentialAsset,
+  resolveCredentialAssetUrl,
+} from "@/features/credentials/lib/credential-utils";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 
@@ -16,28 +20,20 @@ interface CertificatePreviewProps {
   credential: Credential;
 }
 
-function isImageUrl(url: string | null | undefined): boolean {
-  if (!url) return false;
-  const clean = url.split("?")[0].toLowerCase();
-  return (
-    clean.endsWith(".png") ||
-    clean.endsWith(".jpg") ||
-    clean.endsWith(".jpeg") ||
-    clean.endsWith(".webp") ||
-    clean.endsWith(".gif") ||
-    clean.endsWith(".svg")
-  );
-}
-
 export function CertificatePreview({ credential }: CertificatePreviewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [containerWidth, setContainerWidth] = useState<number>(640);
   const [pdfError, setPdfError] = useState<string | null>(null);
 
-  const displayImage =
-    credential.objectLink && isImageUrl(credential.objectLink)
-      ? credential.objectLink
-      : null;
+  const displayImage = isImageCredentialAsset(credential.objectLink)
+    ? resolveCredentialAssetUrl(credential.id, credential.objectLink, true)
+    : null;
+
+  const originalDocumentUrl = resolveCredentialAssetUrl(
+    credential.id,
+    credential.objectLink,
+    false,
+  );
 
   // Use same-origin inline download URL for PDF to guarantee zero CORS issues
   const pdfUrl = credential.objectLink
@@ -122,9 +118,9 @@ export function CertificatePreview({ credential }: CertificatePreviewProps) {
               ? "Interactive preview unavailable in this browser view."
               : "Certificate file is not currently archived in object storage."}
           </p>
-          {credential.objectLink && (
+          {originalDocumentUrl && (
             <a
-              href={credential.objectLink}
+              href={originalDocumentUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-xs font-mono text-neutral-300 hover:text-white px-4 py-2 rounded-md border border-neutral-800 hover:border-neutral-700 bg-neutral-900 transition-colors"

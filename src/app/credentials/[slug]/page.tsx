@@ -16,12 +16,12 @@ import { buildPageMetadata, absoluteUrl } from "@/lib/seo/metadata";
 import { generateBreadcrumbListStructuredData } from "@/lib/seo/structured-data";
 import {
   getCredentialBySlugOrId,
-  getCredentialsCount,
   getAllCredentialSlugs,
 } from "@/server/repositories/credentials";
 import {
   formatFullDate,
   slugifyTitle,
+  toSafeHttpUrl,
 } from "@/features/credentials/lib/credential-utils";
 import { CertificatePreviewWrapper } from "@/features/credentials/components/CertificatePreviewWrapper";
 import { renderMarkdownToHtml } from "@/lib/markdown";
@@ -74,19 +74,15 @@ export default async function CredentialDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  const [cred, credentialCount] = await Promise.all([
-    getCredentialBySlugOrId(slug),
-    getCredentialsCount(),
-  ]);
+  const cred = await getCredentialBySlugOrId(slug);
 
   if (!cred) {
     notFound();
   }
 
   const credSlug = cred.slug || slugifyTitle(cred.title);
-  const isVerified = Boolean(
-    cred.credentialLink && cred.credentialLink.trim().length > 0,
-  );
+  const safeCredentialLink = toSafeHttpUrl(cred.credentialLink);
+  const isVerified = Boolean(safeCredentialLink);
 
   const breadcrumbsSchema = generateBreadcrumbListStructuredData([
     { name: "Home", url: absoluteUrl("/") },
@@ -97,7 +93,7 @@ export default async function CredentialDetailPage({ params }: PageProps) {
   return (
     <div className="min-h-screen bg-black text-white selection:bg-primary/20 relative flex flex-col justify-between">
       <Background />
-      <Navbar credentialCount={credentialCount} />
+      <Navbar />
       <JsonLd data={breadcrumbsSchema} />
 
       <main className="max-w-[720px] mx-auto px-4 sm:px-6 md:px-8 pt-28 sm:pt-32 pb-24 sm:pb-32 w-full">
@@ -113,13 +109,9 @@ export default async function CredentialDetailPage({ params }: PageProps) {
 
           {/* Header Actions & Status */}
           <div className="flex items-center gap-2.5 sm:gap-3">
-            {cred.credentialLink && (
+            {safeCredentialLink && (
               <a
-                href={
-                  cred.credentialLink.startsWith("http")
-                    ? cred.credentialLink
-                    : `https://${cred.credentialLink}`
-                }
+                href={safeCredentialLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-mono tracking-wider uppercase text-neutral-300 hover:text-white bg-neutral-900/80 hover:bg-neutral-800 border border-neutral-800 hover:border-neutral-700 transition-colors"
