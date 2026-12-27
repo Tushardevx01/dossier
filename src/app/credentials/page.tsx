@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 
 import { nasalization } from "@/config/fonts";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { Background } from "@/components/layout/Background";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildPageMetadata, absoluteUrl } from "@/lib/seo/metadata";
 import { generateBreadcrumbListStructuredData } from "@/lib/seo/structured-data";
@@ -35,21 +32,19 @@ export default async function CredentialsPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-black text-white selection:bg-primary/20">
-      <Background />
-      <Navbar />
+    <div className="min-h-screen bg-transparent text-foreground selection:bg-primary/20">
       <JsonLd data={breadcrumbsSchema} />
 
       <main>
         {/* Header Section (matching 2-column grid layout & proportions) */}
         <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-10 sm:pb-12">
           <h1
-            className={`${nasalization.className} text-4xl sm:text-6xl lg:text-7xl font-semibold text-white mb-5 sm:mb-6 tracking-tight leading-tight`}
+            className={`${nasalization.className} text-4xl sm:text-6xl lg:text-7xl font-semibold text-foreground mb-5 sm:mb-6 tracking-tight leading-tight`}
           >
             Credentials
           </h1>
 
-          <p className="text-base sm:text-lg text-neutral-400 max-w-2xl leading-relaxed">
+          <p className="text-base sm:text-lg text-muted-foreground max-w-2xl leading-relaxed">
             A structured archive of verified technical certifications and
             engineering credentials.
           </p>
@@ -58,8 +53,6 @@ export default async function CredentialsPage() {
         {/* Registry Controls & Records List */}
         <CredentialsRegistry credentials={credentialsList} />
       </main>
-
-      <Footer />
     </div>
   );
 }

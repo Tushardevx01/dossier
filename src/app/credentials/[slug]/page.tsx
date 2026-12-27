@@ -1,16 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  LuArrowLeft,
-  LuAward,
-  LuCalendar,
-  LuExternalLink,
-} from "react-icons/lu";
+import { LuAward, LuCalendar, LuExternalLink } from "react-icons/lu";
 
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { Background } from "@/components/layout/Background";
+import { SiteBackBar } from "@/components/layout/SiteBackBar";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildPageMetadata, absoluteUrl } from "@/lib/seo/metadata";
 import { generateBreadcrumbListStructuredData } from "@/lib/seo/structured-data";
@@ -91,21 +83,17 @@ export default async function CredentialDetailPage({ params }: PageProps) {
   ]);
 
   return (
-    <div className="min-h-screen bg-black text-white selection:bg-primary/20 relative flex flex-col justify-between">
-      <Background />
-      <Navbar />
+    <div className="min-h-screen bg-transparent text-foreground selection:bg-primary/20 relative flex flex-col justify-between">
       <JsonLd data={breadcrumbsSchema} />
 
-      <main className="max-w-[720px] mx-auto px-4 sm:px-6 md:px-8 pt-28 sm:pt-32 pb-24 sm:pb-32 w-full">
+      <main className="max-w-[720px] mx-auto px-4 sm:px-6 md:px-8 pb-24 sm:pb-32 w-full">
         {/* Page Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-8 sm:mb-10">
-          <Link
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-24 sm:pt-28 mb-8 sm:mb-10">
+          <SiteBackBar
             href="/credentials"
-            className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-neutral-400 hover:text-white transition-colors group"
-          >
-            <LuArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-            <span>Certifications</span>
-          </Link>
+            label="Back to Credentials"
+            className="pt-0 sm:pt-0"
+          />
 
           {/* Header Actions & Status */}
           <div className="flex items-center gap-2.5 sm:gap-3">
@@ -114,10 +102,11 @@ export default async function CredentialDetailPage({ params }: PageProps) {
                 href={safeCredentialLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-mono tracking-wider uppercase text-neutral-300 hover:text-white bg-neutral-900/80 hover:bg-neutral-800 border border-neutral-800 hover:border-neutral-700 transition-colors"
+                data-cursor="external"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-mono tracking-wider uppercase text-foreground/85 hover:text-foreground bg-card/80 hover:bg-muted border border-border hover:border-primary/50 transition-colors"
               >
                 <span>View Credential</span>
-                <LuExternalLink className="w-3.5 h-3.5 text-neutral-400" />
+                <LuExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
               </a>
             )}
 
@@ -125,13 +114,15 @@ export default async function CredentialDetailPage({ params }: PageProps) {
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-mono tracking-wider uppercase ${
                 isVerified
-                  ? "text-emerald-400/90 bg-emerald-950/30 border border-emerald-900/40"
-                  : "text-neutral-400 bg-neutral-900/60 border border-neutral-800/80"
+                  ? "text-emerald-600 dark:text-emerald-400/90 bg-emerald-500/10 dark:bg-emerald-950/30 border border-emerald-500/30 dark:border-emerald-900/40"
+                  : "text-muted-foreground bg-card/70 border border-border"
               }`}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  isVerified ? "bg-emerald-400" : "bg-neutral-500"
+                  isVerified
+                    ? "bg-emerald-500 dark:bg-emerald-400"
+                    : "bg-muted-foreground"
                 }`}
               />
               {isVerified ? "VERIFIED" : "RECORDED"}
@@ -146,25 +137,25 @@ export default async function CredentialDetailPage({ params }: PageProps) {
 
         {/* Credential Information */}
         <div className="mb-6">
-          <div className="text-xs font-mono tracking-widest text-neutral-400 uppercase mb-3">
+          <div className="text-xs font-mono tracking-widest text-muted-foreground uppercase mb-3">
             CERTIFICATION
           </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif text-white tracking-tight leading-[1.16]">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif text-foreground tracking-tight leading-[1.16]">
             {cred.title}
           </h1>
         </div>
 
         {/* Metadata Row */}
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 mb-6 sm:mb-8 text-xs font-mono text-neutral-400">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 mb-6 sm:mb-8 text-xs font-mono text-muted-foreground">
           {cred.issuer && (
-            <div className="inline-flex items-center gap-2 text-neutral-300">
-              <LuAward className="w-3.5 h-3.5 text-neutral-400" />
+            <div className="inline-flex items-center gap-2 text-foreground/85">
+              <LuAward className="w-3.5 h-3.5 text-muted-foreground" />
               <span>{cred.issuer}</span>
             </div>
           )}
 
-          <div className="inline-flex items-center gap-2 text-neutral-300">
-            <LuCalendar className="w-3.5 h-3.5 text-neutral-400" />
+          <div className="inline-flex items-center gap-2 text-foreground/85">
+            <LuCalendar className="w-3.5 h-3.5 text-muted-foreground" />
             <time dateTime={new Date(cred.issueDate).toISOString()}>
               {formatFullDate(cred.issueDate)}
             </time>
@@ -175,7 +166,7 @@ export default async function CredentialDetailPage({ params }: PageProps) {
         {cred.description ? (
           <article className="article-content">
             <div
-              className="prose prose-invert max-w-none text-neutral-300"
+              className="prose dark:prose-invert max-w-none text-foreground/85"
               dangerouslySetInnerHTML={{
                 __html: renderMarkdownToHtml(cred.description),
               }}
@@ -183,8 +174,6 @@ export default async function CredentialDetailPage({ params }: PageProps) {
           </article>
         ) : null}
       </main>
-
-      <Footer />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Toaster } from "sonner";
 
+import { SiteShell } from "@/components/layout/SiteShell";
 import { nasalization, quentine } from "@/config/fonts";
 import { SITE_URL, defaultSeoKeywords, siteConfig } from "@/config/site";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
@@ -86,7 +87,7 @@ export default function RootLayout({
       <body
         className={`${nasalization.variable} ${quentine.variable} min-h-screen bg-background font-sans text-foreground antialiased`}
       >
-        {children}
+        <SiteShell>{children}</SiteShell>
         <Toaster position="bottom-right" richColors closeButton />
       </body>
     </html>

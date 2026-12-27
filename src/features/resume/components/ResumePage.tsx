@@ -8,9 +8,6 @@ import {
   HiOutlineArrowsExpand,
   HiExternalLink,
 } from "react-icons/hi";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { Background } from "@/components/layout/Background";
 import { nasalization } from "@/config/fonts";
 
 const PDFViewer = dynamic(() => import("./PDFViewer"), { ssr: false });
@@ -70,11 +67,8 @@ export function ResumePage() {
 
   return (
     <div
-      className={`min-h-screen selection:bg-primary/20 ${nasalization.className}`}
+      className={`min-h-screen bg-transparent text-foreground selection:bg-primary/20 ${nasalization.className}`}
     >
-      <Background />
-      <Navbar />
-
       <main className="container mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-16 sm:pb-20">
         <motion.div
           className="flex flex-col md:flex-row justify-between items-center gap-6 mb-12"
@@ -187,8 +181,6 @@ export function ResumePage() {
           </div>
         </motion.div>
       </main>
-
-      <Footer />
     </div>
   );
 }

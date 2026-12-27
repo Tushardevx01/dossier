@@ -30,13 +30,13 @@ export default function Error({ error, reset }: ErrorProps) {
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
-      <div className="max-w-md w-full text-center">
+    <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-4 pt-20">
+      <div className="max-w-md w-full rounded-2xl border border-border/80 bg-card/85 p-8 text-center shadow-xl backdrop-blur-xl">
         {/* Error Icon */}
         <div className="mb-6">
-          <div className="w-20 h-20 mx-auto rounded-full bg-red-500/10 flex items-center justify-center">
+          <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center">
             <svg
-              className="w-10 h-10 text-red-500"
+              className="w-8 h-8 text-primary"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -68,20 +68,21 @@ export default function Error({ error, reset }: ErrorProps) {
         )}
 
         {/* Actions */}
-        <div className="flex gap-4 justify-center">
+        <div className="flex gap-3 justify-center">
           <button
+            type="button"
             onClick={reset}
-            className="px-6 py-2.5 bg-primary text-primary-foreground rounded-lg font-medium
-                       hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2
-                       focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+            data-cursor="button"
+            data-sound="tap"
+            className="px-5 py-2.5 bg-primary text-primary-foreground rounded-full font-medium text-sm hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Try Again
           </button>
           <a
             href="/"
-            className="px-6 py-2.5 bg-secondary text-secondary-foreground rounded-lg font-medium
-                       hover:bg-secondary/80 transition-colors focus:outline-none focus:ring-2
-                       focus:ring-secondary focus:ring-offset-2 focus:ring-offset-background"
+            data-cursor="link"
+            data-sound="tap"
+            className="px-5 py-2.5 rounded-full border border-border bg-card text-foreground font-medium text-sm hover:border-primary/60 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Go Home
           </a>

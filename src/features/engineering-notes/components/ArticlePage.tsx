@@ -6,9 +6,8 @@
  * (sticky TOC scroll-spy, Prism highlighting) remain client islands.
  */
 
-import Link from "next/link";
-
 import type { ArticlePost } from "@/features/engineering-notes/types/article";
+import { SiteBackBar } from "@/components/layout/SiteBackBar";
 import { ArticleHero } from "@/features/engineering-notes/components/ArticleHero";
 import { ArticleToc } from "@/features/engineering-notes/components/ArticleToc";
 import { PrismHighlighter } from "@/components/content/PrismHighlighter";
@@ -29,8 +28,16 @@ export function ArticlePage({ post, slug }: ArticlePageProps) {
   const safeHtml = sanitizeHtml(articleHtml);
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen bg-transparent text-foreground">
       <main>
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SiteBackBar
+            href="/engineering-notes"
+            label="Back to Engineering Notes"
+            className="-mb-16 sm:-mb-20"
+          />
+        </div>
+
         {/* Hero Section */}
         <ArticleHero post={post} />
 
@@ -64,9 +71,6 @@ export function ArticlePage({ post, slug }: ArticlePageProps) {
           </div>
         </PrismHighlighter>
       </main>
-
-      {/* Footer */}
-      <ArticleFooter />
     </div>
   );
 }
@@ -141,42 +145,5 @@ function ImprovementsSection({
         ))}
       </div>
     </section>
-  );
-}
-
-/**
- * Article Footer
- */
-function ArticleFooter() {
-  return (
-    <footer className="bg-gradient-to-b from-black to-zinc-950/20 pt-10 pb-12">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-6">
-          <Link
-            href="/engineering-notes"
-            replace
-            className="inline-flex items-center gap-2 text-sm uppercase tracking-widest font-medium text-zinc-400 hover:text-white transition-colors group"
-          >
-            <span
-              className="group-hover:-translate-x-1 transition-transform"
-              aria-hidden="true"
-            >
-              ←
-            </span>
-            Back to Notes
-          </Link>
-
-          <div className="text-xs text-zinc-600">
-            Engineering insights by{" "}
-            <Link
-              href="/"
-              className="text-zinc-400 hover:text-white transition-colors"
-            >
-              Tushar Kanti Dey
-            </Link>
-          </div>
-        </div>
-      </div>
-    </footer>
   );
 }

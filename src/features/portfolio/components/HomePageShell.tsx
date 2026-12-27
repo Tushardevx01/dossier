@@ -1,20 +1,15 @@
 /**
  * HomePageShell
  *
- * Client wrapper that handles the preloader → content transition.
- * Extracted from (main)/page.tsx so the route file stays minimal
- * and this component owns the only client-side state on the page.
+ * Renders the portfolio sections directly without a blocking JS preloader so
+ * SSR content stays immediately visible beneath the non-blocking IntroSplash.
  */
 
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { Background } from "@/components/layout/Background";
-import { PreLoader } from "@/components/layout/PreLoader";
 import { Hero } from "@/features/portfolio/components/sections/Hero";
 
 // Lazy-load below-the-fold sections for faster initial paint
@@ -47,18 +42,9 @@ const Contact = dynamic(() =>
   import("@/features/contact/components/Contact").then((mod) => mod.Contact),
 );
 
-const PRELOADER_DURATION_MS = 1500;
-
 export function HomePageShell() {
-  const [loading, setLoading] = useState(true);
-
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), PRELOADER_DURATION_MS);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    if (!loading && typeof window !== "undefined" && window.location.hash) {
+    if (typeof window !== "undefined" && window.location.hash) {
       const id = window.location.hash.slice(1);
       const timer = setTimeout(() => {
         const el = document.getElementById(id);
@@ -75,14 +61,10 @@ export function HomePageShell() {
       }, 100);
       return () => clearTimeout(timer);
     }
-  }, [loading]);
-
-  if (loading) return <PreLoader />;
+  }, []);
 
   return (
-    <div className="min-h-screen relative">
-      <Background />
-      <Navbar />
+    <div className="relative min-h-screen bg-transparent text-foreground">
       <main>
         <Hero />
         <About />
@@ -94,7 +76,6 @@ export function HomePageShell() {
         <Experience />
         <Contact />
       </main>
-      <Footer />
     </div>
   );
 }
