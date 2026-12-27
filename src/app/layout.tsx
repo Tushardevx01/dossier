@@ -4,6 +4,7 @@ import { Toaster } from "sonner";
 
 import { nasalization, quentine } from "@/config/fonts";
 import { SITE_URL, defaultSeoKeywords, siteConfig } from "@/config/site";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -73,9 +74,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth" data-scroll-behavior="smooth">
+    <html
+      lang="en"
+      className="scroll-smooth"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body
-        className={`${nasalization.variable} ${quentine.variable} font-sans antialiased`}
+        className={`${nasalization.variable} ${quentine.variable} min-h-screen bg-background font-sans text-foreground antialiased`}
       >
         {children}
         <Toaster position="bottom-right" richColors closeButton />

@@ -40,166 +40,284 @@ canvas {
       ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
       "Courier New", monospace;
 
-    --background: 0 0% 0%;
-    --foreground: 220 8% 94%;
+    /* Daily Bugle Comic Paper (Light Theme) */
+    --background: 34 38% 96%;
+    --foreground: 240 16% 10%;
 
-    /* Card & Surface Colors - Deep charcoal with luxury undertones */
-    --card: 245 20% 3%;
-    --card-foreground: 220 6% 96%;
-    --popover: 242 25% 2.5%;
-    --popover-foreground: 220 5% 97%;
+    --card: 34 32% 93%;
+    --card-foreground: 240 16% 10%;
+    --popover: 34 34% 95%;
+    --popover-foreground: 240 16% 10%;
 
-    /* Primary Colors - Refined platinum with dark contrast */
-    --primary: 220 15% 88%;
-    --primary-foreground: 245 30% 8%;
-    --secondary: 210 60% 45%;
-    --secondary-foreground: 210 10% 95%;
+    --primary: 348 82% 46%;
+    --primary-foreground: 34 38% 98%;
+    --secondary: 220 82% 48%;
+    --secondary-foreground: 220 20% 98%;
 
-    /* Muted & Neutral Colors - Deep grays with blue undertones */
-    --muted: 240 18% 6%;
-    --muted-foreground: 220 12% 65%;
+    --muted: 34 24% 89%;
+    --muted-foreground: 240 10% 38%;
 
-    /* Accent Colors - TypeScript blue */
-    --accent: 210 70% 55%;
-    --accent-foreground: 210 15% 95%;
+    --accent: 348 82% 46%;
+    --accent-foreground: 34 38% 98%;
 
-    /* Destructive Colors - Deep crimson */
-    --destructive: 0 70% 45%;
-    --destructive-foreground: 0 10% 96%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 98%;
 
-    /* Interactive Elements - Ultra-dark with subtle definition */
-    --border: 240 20% 8%;
-    --input: 242 25% 4%;
-    --ring: 210 60% 60%;
+    --border: 30 16% 84%;
+    --input: 30 16% 84%;
+    --ring: 348 82% 46%;
 
-    /* Chart Colors - Dark luxury palette */
-    --chart-1: 220 15% 88%;
-    --chart-2: 210 60% 45%;
-    --chart-3: 195 50% 35%;
-    --chart-4: 315 45% 40%;
-    --chart-5: 45 40% 35%;
+    /* Always-dark obsidian technical island surface */
+    --surface-terminal: 222 24% 6%;
+    --surface-terminal-foreground: 220 40% 93%;
 
-    /* Sidebar Components - Deepest blacks with luxury accents */
-    --sidebar: 245 25% 1.5%;
-    --sidebar-foreground: 220 8% 88%;
-    --sidebar-primary: 220 15% 88%;
-    --sidebar-primary-foreground: 245 30% 8%;
-    --sidebar-accent: 210 70% 55%;
-    --sidebar-accent-foreground: 210 15% 95%;
-    --sidebar-border: 240 20% 6%;
-    --sidebar-ring: 210 60% 60%;
+    /* Chart Colors */
+    --chart-1: 348 82% 46%;
+    --chart-2: 220 82% 48%;
+    --chart-3: 195 75% 38%;
+    --chart-4: 280 55% 48%;
+    --chart-5: 38 78% 46%;
 
-    /* Border Radius - Sharp luxury edges */
+    /* Sidebar Components */
+    --sidebar: 34 32% 93%;
+    --sidebar-foreground: 240 16% 12%;
+    --sidebar-primary: 348 82% 46%;
+    --sidebar-primary-foreground: 34 38% 98%;
+    --sidebar-accent: 220 82% 48%;
+    --sidebar-accent-foreground: 220 20% 98%;
+    --sidebar-border: 30 16% 84%;
+    --sidebar-ring: 348 82% 46%;
+
     --radius: 0.75rem;
 
-    /* Ultra-Dark Shadow System - Deep, rich shadows */
+    --shadow: 240 16% 10%;
+    --shadow-2xs: 0px 2px 4px 0px hsl(240 16% 10% / 0.06);
+    --shadow-xs: 0px 2px 4px 0px hsl(240 16% 10% / 0.08);
+    --shadow-sm:
+      0px 3px 6px 0px hsl(240 16% 10% / 0.08),
+      0px 1px 3px -1px hsl(348 82% 46% / 0.08);
+    --shadow-md:
+      0px 6px 14px 0px hsl(240 16% 10% / 0.1),
+      0px 2px 4px -1px hsl(220 82% 48% / 0.08);
+    --shadow-lg:
+      0px 10px 22px 0px hsl(240 16% 10% / 0.12),
+      0px 4px 8px -2px hsl(348 82% 46% / 0.12);
+    --shadow-xl:
+      0px 14px 28px 0px hsl(240 16% 10% / 0.14),
+      0px 6px 12px -3px hsl(348 82% 46% / 0.14);
+    --shadow-2xl:
+      0px 20px 36px 0px hsl(240 16% 10% / 0.16),
+      0px 4px 10px 0px hsl(220 82% 48% / 0.16);
+
+    /* Glass channel tokens (consumed via hsl(var(--glass-bg))) */
+    --glass-bg: 34 32% 93%;
+    --glass-bg-light: 34 38% 97%;
+    --glass-border: 30 18% 76%;
+    --glass-border-hover: 348 75% 48%;
+    --glass-glow: 0px 8px 28px hsl(240 16% 10% / 0.06);
+    --glass-glow-intense: 0px 14px 36px hsl(348 82% 46% / 0.14);
+
+    --glass-backdrop: blur(16px) saturate(160%);
+    --glass-backdrop-intense: blur(24px) saturate(180%);
+
+    --glass-shimmer: linear-gradient(
+      110deg,
+      transparent 25%,
+      hsl(348 82% 46% / 0.08) 50%,
+      hsl(220 82% 48% / 0.12) 55%,
+      transparent 75%
+    );
+
+    --luxury-gradient: linear-gradient(
+      135deg,
+      hsl(348 82% 46% / 0.08) 0%,
+      hsl(34 38% 92% / 0.5) 25%,
+      hsl(220 82% 48% / 0.05) 50%,
+      hsl(34 32% 90% / 0.6) 75%,
+      hsl(348 82% 46% / 0.1) 100%
+    );
+
+    --hover-primary: 348 82% 40%;
+    --hover-secondary: 220 82% 42%;
+    --hover-accent: 348 82% 40%;
+
+    --text-glow: 0px 0px 12px hsl(348 82% 46% / 0.25);
+    --text-shadow-luxury:
+      0px 1px 2px hsl(34 38% 98% / 0.9), 0px 0px 10px hsl(348 82% 46% / 0.12);
+
+    --tracking-normal: 0.05rem;
+    --spacing: 0.25rem;
+
+    --shimmer: linear-gradient(
+      90deg,
+      transparent 0%,
+      hsl(348 82% 46% / 0.12) 50%,
+      transparent 100%
+    );
+
+    --premium-border: 1px solid hsl(30 16% 78% / 0.7);
+    --luxury-hover-glow: 0px 8px 24px hsl(348 82% 46% / 0.2);
+
+    --success: 145 55% 34%;
+    --success-foreground: 0 0% 98%;
+    --warning: 35 75% 40%;
+    --warning-foreground: 0 0% 98%;
+    --info: 220 82% 48%;
+    --info-foreground: 0 0% 98%;
+
+    --void: 34 24% 91%;
+    --abyss: 34 28% 94%;
+    --obsidian: 222 24% 6%;
+
+    --platinum: 240 16% 18%;
+    --silver: 240 10% 36%;
+    --gunmetal: 30 14% 78%;
+
+    --neon-blue: 220 82% 48%;
+    --neon-glow: 0px 0px 16px hsl(220 82% 48% / 0.25);
+
+    --card-hover: 34 34% 91%;
+    --button-ghost: transparent;
+    --button-ghost-hover: hsl(348 82% 46% / 0.08);
+
+    --focus-ring: 2px solid hsl(348 82% 46%);
+    --focus-glow: 0px 0px 0px 4px hsl(348 82% 46% / 0.18);
+  }
+
+  .dark {
+    /* Spider-Verse Noir (Dark Default) */
+    --background: 240 20% 4%;
+    --foreground: 220 20% 94%;
+
+    --card: 240 18% 7%;
+    --card-foreground: 220 20% 94%;
+    --popover: 240 18% 7%;
+    --popover-foreground: 220 20% 94%;
+
+    --primary: 348 83% 56%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 214 90% 56%;
+    --secondary-foreground: 220 20% 98%;
+
+    --muted: 240 16% 11%;
+    --muted-foreground: 220 12% 66%;
+
+    --accent: 190 95% 55%;
+    --accent-foreground: 240 20% 6%;
+
+    --destructive: 0 74% 52%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 240 14% 16%;
+    --input: 240 14% 16%;
+    --ring: 348 83% 56%;
+
+    --surface-terminal: 222 24% 6%;
+    --surface-terminal-foreground: 220 40% 93%;
+
+    --chart-1: 348 83% 56%;
+    --chart-2: 214 90% 56%;
+    --chart-3: 190 95% 55%;
+    --chart-4: 280 65% 58%;
+    --chart-5: 42 82% 55%;
+
+    --sidebar: 240 20% 4%;
+    --sidebar-foreground: 220 20% 90%;
+    --sidebar-primary: 348 83% 56%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 190 95% 55%;
+    --sidebar-accent-foreground: 240 20% 6%;
+    --sidebar-border: 240 14% 16%;
+    --sidebar-ring: 348 83% 56%;
+
+    --shadow: 240 40% 2%;
     --shadow-2xs: 0px 2px 4px 0px hsl(245 80% 1% / 0.8);
     --shadow-xs: 0px 2px 4px 0px hsl(245 80% 1% / 0.8);
     --shadow-sm:
       0px 3px 6px 0px hsl(245 70% 1% / 0.9),
-      0px 1px 3px -1px hsl(210 40% 25% / 0.2);
-    --shadow:
-      0px 3px 6px 0px hsl(245 70% 1% / 0.9),
-      0px 1px 3px -1px hsl(210 40% 25% / 0.2);
+      0px 1px 3px -1px hsl(348 83% 56% / 0.2);
     --shadow-md:
       0px 4px 8px 0px hsl(245 70% 1% / 0.95),
-      0px 2px 4px -1px hsl(210 40% 25% / 0.25);
+      0px 2px 4px -1px hsl(214 90% 56% / 0.25);
     --shadow-lg:
       0px 6px 12px 0px hsl(245 70% 0.5% / 1),
-      0px 4px 8px -2px hsl(210 40% 25% / 0.3);
+      0px 4px 8px -2px hsl(348 83% 56% / 0.28);
     --shadow-xl:
       0px 8px 16px 0px hsl(245 80% 0.5% / 1),
-      0px 6px 12px -3px hsl(210 40% 25% / 0.35);
+      0px 6px 12px -3px hsl(214 90% 56% / 0.32);
     --shadow-2xl:
       0px 12px 24px 0px hsl(245 90% 0% / 1),
-      0px 4px 8px 0px hsl(210 50% 30% / 0.4);
+      0px 4px 8px 0px hsl(190 95% 55% / 0.35);
 
-    /* Dark Glass Effects - Enhanced Obsidian-like surfaces */
-    --glass-bg: hsl(245 30% 3% / 0.9);
-    --glass-bg-light: hsl(245 30% 5% / 0.8);
-    --glass-border: hsl(210 40% 35% / 0.5);
-    --glass-border-hover: hsl(210 50% 45% / 0.7);
-    --glass-glow: 0px 0px 32px hsl(210 60% 45% / 0.4);
-    --glass-glow-intense: 0px 0px 48px hsl(210 70% 50% / 0.6);
+    --glass-bg: 240 18% 7%;
+    --glass-bg-light: 240 18% 10%;
+    --glass-border: 240 14% 20%;
+    --glass-border-hover: 348 83% 56%;
+    --glass-glow: 0px 0px 32px hsl(348 83% 56% / 0.16);
+    --glass-glow-intense: 0px 0px 48px hsl(348 83% 56% / 0.28);
 
-    /* Enhanced Glass Backdrop */
     --glass-backdrop: blur(16px) saturate(180%);
     --glass-backdrop-intense: blur(24px) saturate(200%);
 
-    /* Glass Shimmer Effect */
     --glass-shimmer: linear-gradient(
       110deg,
       transparent 25%,
-      hsl(210 60% 70% / 0.1) 50%,
-      hsl(220 80% 80% / 0.15) 55%,
+      hsl(348 83% 56% / 0.12) 50%,
+      hsl(190 95% 55% / 0.16) 55%,
       transparent 75%
     );
 
-    /* Dark Luxury Gradient - Mysterious depth */
     --luxury-gradient: linear-gradient(
       135deg,
-      hsl(210 60% 25% / 0.15) 0%,
-      hsl(245 40% 15% / 0.08) 25%,
-      hsl(220 30% 20% / 0.06) 50%,
-      hsl(210 45% 20% / 0.12) 75%,
-      hsl(210 60% 25% / 0.18) 100%
+      hsl(348 83% 56% / 0.14) 0%,
+      hsl(240 20% 8% / 0.2) 25%,
+      hsl(214 90% 56% / 0.08) 50%,
+      hsl(190 95% 55% / 0.1) 75%,
+      hsl(348 83% 56% / 0.16) 100%
     );
 
-    /* Enhanced Dark Hover States */
-    --hover-primary: 220 20% 92%;
-    --hover-secondary: 210 65% 50%;
-    --hover-accent: 210 75% 60%;
+    --hover-primary: 348 85% 62%;
+    --hover-secondary: 214 92% 62%;
+    --hover-accent: 190 95% 62%;
 
-    /* Dark Premium Typography Effects */
-    --text-glow: 0px 0px 16px hsl(210 60% 60% / 0.5);
+    --text-glow: 0px 0px 16px hsl(348 83% 56% / 0.45);
     --text-shadow-luxury:
-      0px 2px 6px hsl(245 100% 0% / 1), 0px 0px 12px hsl(210 40% 35% / 0.3);
+      0px 2px 6px hsl(245 100% 0% / 1), 0px 0px 12px hsl(214 90% 56% / 0.25);
 
-    /* Enhanced Dark Spacing */
-    --tracking-normal: 0.05rem;
-    --spacing: 0.25rem;
-
-    /* Additional Dark Premium Variables */
     --shimmer: linear-gradient(
       90deg,
       transparent 0%,
-      hsl(210 60% 45% / 0.15) 50%,
+      hsl(348 83% 56% / 0.16) 50%,
       transparent 100%
     );
 
-    --premium-border: 1px solid hsl(210 30% 25% / 0.3);
-    --luxury-hover-glow: 0px 0px 20px hsl(210 60% 45% / 0.4);
+    --premium-border: 1px solid hsl(240 14% 22% / 0.7);
+    --luxury-hover-glow: 0px 0px 24px hsl(348 83% 56% / 0.35);
 
-    /* Dark Status Colors - Muted but visible */
-    --success: 145 40% 35%;
-    --success-foreground: 145 10% 92%;
-    --warning: 35 50% 40%;
+    --success: 145 55% 42%;
+    --success-foreground: 145 10% 94%;
+    --warning: 35 65% 48%;
     --warning-foreground: 35 8% 94%;
-    --info: 200 45% 40%;
-    --info-foreground: 200 8% 94%;
+    --info: 190 95% 55%;
+    --info-foreground: 240 20% 6%;
 
-    /* Ultra-Dark Variants for Maximum Contrast */
-    --void: 245 30% 0.5%;
-    --abyss: 240 40% 1%;
-    --obsidian: 245 25% 2%;
+    --void: 240 22% 2%;
+    --abyss: 240 20% 4%;
+    --obsidian: 222 24% 6%;
 
-    /* Luxury Metal Accents */
-    --platinum: 220 15% 88%;
-    --silver: 220 10% 75%;
-    --gunmetal: 240 15% 15%;
+    --platinum: 220 20% 90%;
+    --silver: 220 12% 72%;
+    --gunmetal: 240 14% 18%;
 
-    /* Neon Accent for High Contrast Elements */
-    --neon-blue: 210 100% 70%;
-    --neon-glow: 0px 0px 20px hsl(210 100% 70% / 0.6);
+    --neon-blue: 190 95% 55%;
+    --neon-glow: 0px 0px 20px hsl(190 95% 55% / 0.55);
 
-    /* Dark Mode Specific Enhancements */
-    --card-hover: 245 22% 4%;
+    --card-hover: 240 18% 9%;
     --button-ghost: transparent;
-    --button-ghost-hover: hsl(210 30% 20% / 0.1);
+    --button-ghost-hover: hsl(348 83% 56% / 0.12);
 
-    /* Deep Focus States */
-    --focus-ring: 2px solid hsl(210 60% 55%);
-    --focus-glow: 0px 0px 0px 4px hsl(275 60% 45% / 0.2);
+    --focus-ring: 2px solid hsl(348 83% 56%);
+    --focus-glow: 0px 0px 0px 4px hsl(348 83% 56% / 0.24);
   }
 
   body {
@@ -292,25 +410,25 @@ canvas {
 
   /* Enhanced Glass Effects */
   .glass-card {
-    background: hsl(var(--glass-bg));
+    background: hsl(var(--glass-bg) / 0.88);
     backdrop-filter: var(--glass-backdrop);
-    border: 1px solid hsl(var(--glass-border));
+    border: 1px solid hsl(var(--glass-border) / 0.65);
     box-shadow: var(--glass-glow);
     transition: all 0.3s ease;
     will-change: transform, box-shadow;
   }
 
   .glass-card:hover {
-    background: hsl(var(--glass-bg-light));
-    border-color: hsl(var(--glass-border-hover));
+    background: hsl(var(--glass-bg-light) / 0.92);
+    border-color: hsl(var(--glass-border-hover) / 0.8);
     box-shadow: var(--glass-glow-intense);
     transform: translateY(-2px);
   }
 
   .glass-intense {
-    background: hsl(var(--glass-bg-light));
+    background: hsl(var(--glass-bg-light) / 0.92);
     backdrop-filter: var(--glass-backdrop-intense);
-    border: 1px solid hsl(var(--glass-border-hover));
+    border: 1px solid hsl(var(--glass-border-hover) / 0.8);
     box-shadow: var(--glass-glow-intense);
     will-change: transform, box-shadow;
   }
@@ -379,16 +497,16 @@ canvas {
   }
 
   .btn-glass {
-    background: hsl(var(--glass-bg));
+    background: hsl(var(--glass-bg) / 0.88);
     backdrop-filter: var(--glass-backdrop);
-    border: 1px solid hsl(var(--glass-border));
+    border: 1px solid hsl(var(--glass-border) / 0.65);
     color: hsl(var(--foreground));
     transition: all 0.3s ease;
   }
 
   .btn-glass:hover {
-    background: hsl(var(--glass-bg-light));
-    border-color: hsl(var(--glass-border-hover));
+    background: hsl(var(--glass-bg-light) / 0.92);
+    border-color: hsl(var(--glass-border-hover) / 0.8);
     box-shadow: var(--glass-glow);
     transform: translateY(-1px);
   }
@@ -407,9 +525,9 @@ canvas {
   }
 
   .badge-glass {
-    background: hsl(var(--glass-bg));
+    background: hsl(var(--glass-bg) / 0.88);
     backdrop-filter: var(--glass-backdrop);
-    border: 1px solid hsl(var(--glass-border));
+    border: 1px solid hsl(var(--glass-border) / 0.65);
     color: hsl(var(--foreground) / 0.8);
   }
 
@@ -558,9 +676,9 @@ canvas {
 
   /* Project Card Enhancements */
   .project-card {
-    background: hsl(var(--glass-bg));
+    background: hsl(var(--glass-bg) / 0.88);
     backdrop-filter: var(--glass-backdrop);
-    border: 1px solid hsl(var(--glass-border));
+    border: 1px solid hsl(var(--glass-border) / 0.65);
     box-shadow:
       0 4px 6px -1px hsl(var(--shadow) / 0.1),
       0 2px 4px -1px hsl(var(--shadow) / 0.06),
@@ -569,8 +687,8 @@ canvas {
   }
 
   .project-card:hover {
-    background: hsl(var(--glass-bg-light));
-    border-color: hsl(var(--glass-border-hover));
+    background: hsl(var(--glass-bg-light) / 0.92);
+    border-color: hsl(var(--glass-border-hover) / 0.8);
     box-shadow:
       0 20px 25px -5px hsl(var(--shadow) / 0.1),
       0 10px 10px -5px hsl(var(--shadow) / 0.04),
@@ -581,9 +699,9 @@ canvas {
 
   /* Class-like card styling */
   .class-card {
-    background: hsl(var(--glass-bg));
+    background: hsl(var(--glass-bg) / 0.88);
     backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid hsl(var(--glass-border));
+    border: 1px solid hsl(var(--glass-border) / 0.65);
     border-radius: 1rem;
     box-shadow:
       0 8px 32px hsl(var(--shadow) / 0.12),
@@ -610,8 +728,8 @@ canvas {
   }
 
   .class-card:hover {
-    background: hsl(var(--glass-bg-light));
-    border-color: hsl(var(--glass-border-hover));
+    background: hsl(var(--glass-bg-light) / 0.92);
+    border-color: hsl(var(--glass-border-hover) / 0.8);
     box-shadow:
       0 25px 50px hsl(var(--shadow) / 0.15),
       0 12px 24px hsl(var(--shadow) / 0.12),
@@ -705,14 +823,6 @@ canvas {
     outline-offset: 2px;
   }
 
-  /* Dark mode enhancements */
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --glass-bg: hsl(245 30% 3% / 0.95);
-      --glass-bg-light: hsl(245 30% 5% / 0.9);
-    }
-  }
-
   /* PDF Viewer Styles */
   .pdf-container {
     @apply relative w-full h-full;
@@ -751,8 +861,8 @@ canvas {
     height: 500px;
     background: radial-gradient(
       ellipse at center,
-      hsl(275 60% 45% / 0.12) 0%,
-      hsl(220 40% 30% / 0.08) 40%,
+      hsl(var(--primary) / 0.14) 0%,
+      hsl(var(--secondary) / 0.08) 40%,
       transparent 70%
     );
     pointer-events: none;
@@ -766,13 +876,13 @@ canvas {
     font-weight: 500;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: hsl(var(--primary) / 0.6);
+    color: hsl(var(--primary) / 0.75);
   }
 
   /* Tech Stack grid card */
   .tech-grid-card {
-    background: hsl(245 25% 4% / 0.9);
-    border: 1px solid hsl(275 30% 20% / 0.5);
+    background: hsl(var(--card) / 0.92);
+    border: 1px solid hsl(var(--border) / 0.8);
     border-radius: 1rem;
     padding: 1.5rem;
     transition:
@@ -782,8 +892,8 @@ canvas {
   }
 
   .tech-grid-card:hover {
-    border-color: hsl(275 40% 35% / 0.7);
-    box-shadow: 0 0 24px hsl(275 60% 45% / 0.12);
+    border-color: hsl(var(--primary) / 0.5);
+    box-shadow: 0 0 24px hsl(var(--primary) / 0.12);
   }
 
   /* Pill technology tag */
@@ -791,9 +901,9 @@ canvas {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    background: hsl(245 30% 7% / 0.9);
-    border: 1px solid hsl(275 25% 22% / 0.6);
-    color: hsl(var(--foreground) / 0.75);
+    background: hsl(var(--muted) / 0.85);
+    border: 1px solid hsl(var(--border) / 0.85);
+    color: hsl(var(--foreground) / 0.8);
     font-family: var(--font-mono), monospace;
     font-size: 0.7rem;
     font-weight: 400;
@@ -807,24 +917,25 @@ canvas {
   }
 
   .pill-tag:hover {
-    background: hsl(275 30% 12% / 0.9);
-    border-color: hsl(275 40% 40% / 0.6);
+    background: hsl(var(--primary) / 0.12);
+    border-color: hsl(var(--primary) / 0.45);
     color: hsl(var(--foreground));
   }
 
   /* GitHub contribution container */
   .github-container {
-    background: hsl(245 25% 3.5% / 0.9);
-    border: 1px solid hsl(275 30% 18% / 0.5);
+    background: hsl(var(--card) / 0.92);
+    border: 1px solid hsl(var(--border) / 0.85);
     border-radius: 1.25rem;
     padding: 2rem;
     overflow: hidden;
   }
 
-  /* DevOps dashboard mockup container */
+  /* DevOps dashboard mockup container (dark obsidian island in both themes) */
   .devops-container {
-    background: hsl(245 25% 3% / 0.95);
-    border: 1px solid hsl(275 30% 18% / 0.5);
+    background-color: #0b0d12;
+    color: #e6ebf5;
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 1.25rem;
     overflow: hidden;
     position: relative;
@@ -840,10 +951,17 @@ canvas {
     background: linear-gradient(
       90deg,
       transparent,
-      hsl(275 60% 50% / 0.5),
-      hsl(220 60% 60% / 0.4),
+      hsl(var(--primary) / 0.65),
+      hsl(var(--secondary) / 0.5),
       transparent
     );
+  }
+
+  /* Always-dark obsidian surface for technical islands */
+  .surface-terminal {
+    background-color: #0b0d12;
+    color: #e6ebf5;
+    border-color: rgba(255, 255, 255, 0.1);
   }
 
   /* Outline CTA button for hero */
@@ -884,27 +1002,27 @@ canvas {
     font-size: 0.9rem;
     color: hsl(var(--foreground) / 0.85);
     padding: 0.75rem 1rem;
-    border-left: 2px solid hsl(275 40% 45% / 0.4);
+    border-left: 2px solid hsl(var(--primary) / 0.4);
     transition:
       border-color 0.3s ease,
       color 0.3s ease;
   }
 
   .about-bullet:hover {
-    border-left-color: hsl(275 60% 55% / 0.7);
+    border-left-color: hsl(var(--primary) / 0.75);
     color: hsl(var(--foreground));
   }
 
   .about-bullet .comment-prefix {
-    color: hsl(275 50% 55% / 0.7);
+    color: hsl(var(--primary) / 0.75);
     user-select: none;
     flex-shrink: 0;
   }
 
   /* Refactored Skills: Skill Badge */
   .skill-badge {
-    background: hsl(245 25% 8% / 0.85);
-    border: 1px solid hsl(275 30% 22% / 0.6);
+    background: hsl(var(--card) / 0.9);
+    border: 1px solid hsl(var(--border) / 0.85);
     border-radius: 0.5rem;
     color: hsl(var(--foreground) / 0.85);
     transition: all 0.2s ease;
@@ -913,10 +1031,10 @@ canvas {
   }
 
   .skill-badge:hover {
-    background: hsl(245 25% 12% / 0.9);
-    border-color: hsl(275 50% 40% / 0.7);
+    background: hsl(var(--card-hover) / 0.95);
+    border-color: hsl(var(--primary) / 0.55);
     color: hsl(var(--foreground));
-    box-shadow: 0 0 16px hsl(275 60% 45% / 0.15);
+    box-shadow: 0 0 16px hsl(var(--primary) / 0.14);
   }
 
   /* Technical Editorial Case Study Design System */
@@ -972,5 +1090,222 @@ canvas {
 
   .scrollbar-thin::-webkit-scrollbar-thumb:hover {
     background: rgba(255, 255, 255, 0.3);
+  }
+
+  /* ── Spider-Man UI & Motion System ── */
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0);
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      filter: blur(0px);
+    }
+  }
+
+  @keyframes word-rise-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 0.55em, 0);
+      filter: blur(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      filter: blur(0px);
+    }
+  }
+
+  .rise {
+    animation: rise-in 560ms cubic-bezier(0.22, 1, 0.36, 1)
+      var(--rise-delay, 0ms) both;
+  }
+
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+  }
+
+  html.intro-pending .home-enter {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+
+  html.intro-go .home-enter {
+    animation: rise-in 620ms cubic-bezier(0.22, 1, 0.36, 1)
+      var(--enter-delay, 0ms) both;
+  }
+
+  .word-rise {
+    display: inline-block;
+    animation: word-rise-in 520ms cubic-bezier(0.22, 1, 0.36, 1)
+      calc(var(--words-start, 0ms) + var(--word-index, 0) * 16ms) both;
+  }
+
+  /* Sibling blur dimming for compact list views */
+  .hover-dim-list > li {
+    transition:
+      opacity 240ms ease,
+      filter 240ms ease,
+      transform 240ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hover-dim-list:has(> li:hover) > li:not(:hover),
+    .hover-dim-list:has(> li:focus-within) > li:not(:focus-within) {
+      opacity: 0.4;
+      filter: blur(1px);
+    }
+  }
+
+  /* Coordinate floating ReadingProgressMenu and SpideyStatusPill on <md viewports */
+  .spidey-status-pill {
+    transition:
+      bottom 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms ease;
+  }
+
+  @media (max-width: 767px) {
+    body:has(.reading-menu) .spidey-status-pill {
+      bottom: 4.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rise,
+    html.intro-pending .home-enter,
+    html.intro-go .home-enter,
+    .word-rise {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+    }
+
+    .hover-dim-list:has(> li:hover) > li:not(:hover),
+    .hover-dim-list:has(> li:focus-within) > li:not(:focus-within) {
+      opacity: 1;
+      filter: none;
+    }
+  }
+}
+
+/* ── View Transitions (Theme 400ms 8px Blur Crossfade & Route Slide) ── */
+@keyframes vt-theme-out {
+  from {
+    opacity: 1;
+    filter: blur(0px);
+  }
+  to {
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+
+@keyframes vt-theme-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+@keyframes vt-nav-forward-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0px);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+    filter: blur(4px);
+  }
+}
+
+@keyframes vt-nav-forward-in {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes vt-nav-back-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0px);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+    filter: blur(4px);
+  }
+}
+
+@keyframes vt-nav-back-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0px);
+  }
+}
+
+:active-view-transition-type(theme)::view-transition-old(root),
+:active-view-transition-type(theme)::view-transition-new(root) {
+  animation-duration: 400ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:active-view-transition-type(theme)::view-transition-old(root) {
+  animation-name: vt-theme-out;
+}
+
+:active-view-transition-type(theme)::view-transition-new(root) {
+  animation-name: vt-theme-in;
+}
+
+:active-view-transition-type(nav-forward)::view-transition-old(root) {
+  animation: vt-nav-forward-out 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:active-view-transition-type(nav-forward)::view-transition-new(root) {
+  animation: vt-nav-forward-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:active-view-transition-type(nav-back)::view-transition-old(root) {
+  animation: vt-nav-back-out 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:active-view-transition-type(nav-back)::view-transition-new(root) {
+  animation: vt-nav-back-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
   }
 }
