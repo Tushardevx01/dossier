@@ -30,6 +30,12 @@ vi.mock("next/font/local", () => ({
   }),
 }));
 
+vi.mock("@/components/content/PrismHighlighter", () => ({
+  PrismHighlighter: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+}));
+
 import { selfData } from "@/config/profile";
 import { applyTheme } from "@/lib/theme";
 import { Navbar } from "./Navbar";
@@ -39,11 +45,14 @@ import { SpideyStatusPill } from "./SpideyStatusPill";
 import { Footer } from "./Footer";
 import { SiteShell } from "./SiteShell";
 import { HomePageShell } from "@/features/portfolio/components/HomePageShell";
+import { ArticlePage } from "@/features/engineering-notes/components/ArticlePage";
+import type { ArticlePost } from "@/features/engineering-notes/types/article";
 import GlobalNotFound from "@/app/global-not-found";
 import ErrorBoundaryPage from "@/app/error";
 
 describe("Global Spider-Man Navigation & Chrome", () => {
   const originalClipboard = navigator.clipboard;
+  const originalScrollTo = Element.prototype.scrollTo;
 
   beforeEach(() => {
     mockPathname = "/";
@@ -51,6 +60,7 @@ describe("Global Spider-Man Navigation & Chrome", () => {
     localStorage.clear();
     document.documentElement.classList.add("dark");
     document.documentElement.classList.remove("intro-go", "intro-pending");
+    Element.prototype.scrollTo = vi.fn();
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response("# Agent Manifest", { status: 200 }),
@@ -60,6 +70,8 @@ describe("Global Spider-Man Navigation & Chrome", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.useRealTimers();
+    document.body.style.overflow = "";
+    Element.prototype.scrollTo = originalScrollTo;
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
       writable: true,
@@ -88,6 +100,62 @@ describe("Global Spider-Man Navigation & Chrome", () => {
     expect(
       screen.getByRole("button", { name: /open command palette/i }),
     ).toBeInTheDocument();
+  });
+
+  it("opens CommandPalette modal without transformed or backdrop-blurred ancestors and defers centering to lg", async () => {
+    const { container } = render(<Navbar />);
+    const header = container.querySelector("header") as HTMLElement;
+    const nav = screen.getByRole("navigation", {
+      name: /primary navigation/i,
+    });
+    const menuToggle = screen.getByRole("button", {
+      name: /navigation menu/i,
+    });
+
+    expect(header.className).toContain("z-[55]");
+    expect(header.className).toContain("pointer-events-none");
+    expect(header.className).toContain("justify-start");
+    expect(header.className).toContain("lg:justify-center");
+    expect(header.className).not.toContain("-translate-x-1/2");
+    expect(header.className).not.toContain("md:justify-center");
+
+    expect(nav.className).toContain("pointer-events-auto");
+    expect(nav.className).not.toContain("backdrop-blur");
+
+    const backdropSpan = nav.querySelector('span[aria-hidden="true"]');
+    expect(backdropSpan).toBeInTheDocument();
+    expect(backdropSpan?.className).toContain("backdrop-blur-xl");
+    expect(backdropSpan?.className).toContain("-z-10");
+
+    expect(menuToggle.className).toContain("lg:hidden");
+    expect(menuToggle.className).not.toContain("md:hidden");
+
+    const drawer = document.getElementById(
+      menuToggle.getAttribute("aria-controls") ?? "",
+    );
+    expect(drawer?.className).toContain("lg:flex");
+    expect(drawer?.className).not.toContain("md:flex");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /open command palette/i }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: /command palette/i,
+    });
+    expect(dialog.className).toContain("fixed");
+    expect(dialog.className).toContain("inset-0");
+    expect(dialog.className).toContain("z-[100]");
+
+    let ancestor: HTMLElement | null = dialog.parentElement;
+    while (ancestor && ancestor !== document.body) {
+      expect(ancestor.className).not.toMatch(
+        /\b(translate|transform|backdrop-blur|filter|perspective|contain)\b/,
+      );
+      expect(ancestor.className).not.toContain("-translate-x");
+      ancestor = ancestor.parentElement;
+    }
+
+    fireEvent.keyDown(window, { key: "Escape" });
   });
 
   it("guards null pathname, toggles mobile drawer, and dismisses on Escape, outside click, and link click", () => {
@@ -257,6 +325,40 @@ describe("Global Spider-Man Navigation & Chrome", () => {
     expect(
       screen.getByRole("button", { name: /spidey-sense system status/i }),
     ).toBeInTheDocument();
+  });
+
+  it("renders ArticlePage with z-10 SiteBackBar above ArticleHero and without legacy ArticleFooter", () => {
+    const samplePost: ArticlePost = {
+      id: "note-1",
+      slug: "resilient-queues",
+      title: "Resilient Queues",
+      subtitle: "Backpressure under load",
+      date: "2026-10-12",
+      readTime: 6,
+      category: "Systems",
+      description: "Queue bounds and retries.",
+      difficulty: "Intermediate",
+      content: "<h2>Architecture</h2><p>Bounded worker pools.</p>",
+      whatILearned: ["Bound every queue"],
+      improvements: ["Adaptive concurrency"],
+    };
+
+    render(<ArticlePage post={samplePost} slug={samplePost.slug} />);
+
+    const backLink = screen.getByRole("link", {
+      name: /back to engineering notes/i,
+    });
+    expect(backLink).toHaveAttribute("href", "/engineering-notes");
+
+    const siteBackBarWrapper = backLink.parentElement as HTMLElement;
+    expect(siteBackBarWrapper.className).toContain("relative");
+    expect(siteBackBarWrapper.className).toContain("z-10");
+
+    const outerContainer = siteBackBarWrapper.parentElement as HTMLElement;
+    expect(outerContainer.className).toContain("relative");
+    expect(outerContainer.className).toContain("z-10");
+
+    expect(screen.queryByText(/back to notes/i)).toBeNull();
   });
 
   it("renders HomePageShell immediately without blocking PreLoader or duplicate chrome", () => {

@@ -20,7 +20,7 @@ export function SiteBackBar({
   className,
 }: SiteBackBarProps): JSX.Element {
   return (
-    <div className={cn("pt-24 sm:pt-28", className)}>
+    <div className={cn("relative z-10 pt-24 sm:pt-28", className)}>
       <Link
         href={href}
         transitionTypes={["nav-back"]}

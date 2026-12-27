@@ -58,9 +58,10 @@ function getTransitionTypes(href: string, pathname: string): string[] {
 }
 
 /**
- * Centered floating pill navigation bar on `md+` and compact left-aligned pill
- * with expandable drawer on `<md` so the top-right corner stays reserved for
- * `UtilityControls`.
+ * Centered floating pill navigation bar on `lg+` and compact left-aligned pill
+ * with expandable drawer below `lg` (`<1024px`) so `UtilityControls` at the
+ * top-right never collides on tablet widths and `CommandPalette`'s fixed modal
+ * never inherits a transformed or blurred ancestor containing block.
  */
 export function Navbar(): JSX.Element {
   const pathname = usePathname() ?? "";
@@ -106,12 +107,17 @@ export function Navbar(): JSX.Element {
   return (
     <header
       ref={navContainerRef}
-      className="fixed top-4 left-4 z-40 md:left-1/2 md:-translate-x-1/2"
+      className="pointer-events-none fixed inset-x-4 top-4 z-[55] flex justify-start lg:justify-center"
     >
       <nav
         aria-label="Primary Navigation"
-        className="relative flex items-center gap-1 rounded-full border border-border/80 bg-card/85 px-2 py-1.5 shadow-lg backdrop-blur-xl"
+        className="pointer-events-auto relative flex items-center gap-1 rounded-full px-2 py-1.5 shadow-lg"
       >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 rounded-full border border-border/80 bg-card/85 backdrop-blur-xl"
+        />
+
         {/* Home / Brand Pill */}
         <Link
           href="/"
@@ -143,16 +149,16 @@ export function Navbar(): JSX.Element {
             priority
             className="relative z-10 h-4 w-4 shrink-0 object-contain invert dark:invert-0"
           />
-          <span className="relative z-10 max-md:sr-only">Home</span>
+          <span className="relative z-10 max-lg:sr-only">Home</span>
         </Link>
 
-        {/* Secondary Routes: inline on md+, drawer dropdown on <md */}
+        {/* Secondary Routes: inline on lg+, drawer dropdown below lg */}
         <div
           id={drawerId}
           className={cn(
             mobileOpen
-              ? "absolute left-0 top-full mt-2 flex w-56 flex-col gap-1 rounded-2xl border border-border/80 bg-card/95 p-2 shadow-xl backdrop-blur-xl md:static md:mt-0 md:w-auto md:flex-row md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none"
-              : "hidden md:flex md:items-center md:gap-1",
+              ? "absolute left-0 top-full mt-2 flex w-56 flex-col gap-1 rounded-2xl border border-border/80 bg-card/95 p-2 shadow-xl backdrop-blur-xl lg:static lg:mt-0 lg:w-auto lg:flex-row lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none"
+              : "hidden lg:flex lg:items-center lg:gap-1",
           )}
         >
           {SECONDARY_NAV_ITEMS.map((item) => {
@@ -196,12 +202,12 @@ export function Navbar(): JSX.Element {
           })}
         </div>
 
-        {/* Command Palette trigger (styled via direct child button selector) */}
-        <div className="relative z-10 flex items-center pl-0.5 [&>button]:rounded-full [&>button]:border-border/80 [&>button]:bg-muted/60 [&>button]:text-foreground/85 [&>button:hover]:border-primary/50 [&>button:hover]:text-foreground [&>button>span]:text-foreground/85 [&>button>kbd]:border-border/80 [&>button>kbd]:bg-background/80 [&>button>kbd]:text-muted-foreground [&>button>svg]:text-muted-foreground">
+        {/* Command Palette trigger (no transform/blur/z-index wrapper so fixed modal escapes to viewport) */}
+        <div className="flex items-center pl-0.5 [&>button]:relative [&>button]:rounded-full [&>button]:border-border/80 [&>button]:bg-muted/60 [&>button]:text-foreground/85 [&>button:hover]:border-primary/50 [&>button:hover]:text-foreground [&>button>span]:text-foreground/85 [&>button>kbd]:border-border/80 [&>button>kbd]:bg-background/80 [&>button>kbd]:text-muted-foreground [&>button>svg]:text-muted-foreground">
           <CommandPalette />
         </div>
 
-        {/* Mobile menu drawer toggle (<md only) */}
+        {/* Mobile/tablet menu drawer toggle (below lg only) */}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
@@ -212,7 +218,7 @@ export function Navbar(): JSX.Element {
           aria-controls={drawerId}
           data-cursor="button"
           data-sound={mobileOpen ? "close" : "open"}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/80 bg-muted/60 text-foreground transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+          className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/80 bg-muted/60 text-foreground transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
         >
           {mobileOpen ? (
             <AnimatedGlyph name="x" className="h-3.5 w-3.5" />
