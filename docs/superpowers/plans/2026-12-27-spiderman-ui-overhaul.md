@@ -59,6 +59,7 @@
 ### Task 1: Dual Spider-Man Theme System, ViewTransition Helper & Motion Styles
 
 **Files:**
+
 - Create: `src/lib/theme.ts`
 - Create: `src/lib/viewTransition.ts`
 - Create: `src/components/layout/ThemeToggle.tsx`
@@ -68,6 +69,7 @@
 - Test: `src/components/layout/ThemeToggle.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `cn` from `@/lib/utils`; React `useEffect` / `useState`
 - Produces:
   - `export type ThemeMode = "dark" | "light"`
@@ -84,11 +86,7 @@
 ```tsx
 // src/lib/theme.test.ts
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import {
-  readStoredTheme,
-  applyTheme,
-  THEME_BOOT_SCRIPT,
-} from "@/lib/theme";
+import { readStoredTheme, applyTheme, THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { runWithViewTransition } from "@/lib/viewTransition";
 
 describe("theme utilities", () => {
@@ -104,9 +102,11 @@ describe("theme utilities", () => {
   });
 
   it("handles restricted localStorage SecurityError gracefully", () => {
-    const spy = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-      throw new DOMException("blocked", "SecurityError");
-    });
+    const spy = vi
+      .spyOn(Storage.prototype, "getItem")
+      .mockImplementation(() => {
+        throw new DOMException("blocked", "SecurityError");
+      });
     expect(readStoredTheme()).toBe("dark");
     spy.mockRestore();
   });
@@ -153,7 +153,9 @@ describe("ThemeToggle", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(false);
     expect(localStorage.getItem("theme")).toBe("light");
 
-    fireEvent.click(screen.getByRole("button", { name: /switch to dark theme/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /switch to dark theme/i }),
+    );
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(localStorage.getItem("theme")).toBe("dark");
   });
@@ -168,6 +170,7 @@ Expected: FAIL with missing modules `@/lib/theme`, `@/lib/viewTransition`, `./Th
 - [ ] **Step 3: Implement theme helpers, `viewTransition.ts`, `ThemeToggle.tsx`, `globals.css` dual tokens/keyframes, and `<head>` boot script in `src/app/layout.tsx`**
 
 Implement:
+
 - `src/lib/theme.ts`: `readStoredTheme()`, `applyTheme(theme)`, `THEME_BOOT_SCRIPT` (wrapped in `try { ... } catch {}` so private-browsing/blocked storage never throws). Dispatch a `CustomEvent("theme-change", { detail: { theme } })` on `window` inside `applyTheme` so `SkyBackdrop`/`SpiderWebCanvas`/`NoteCallout` stay in sync without polling.
 - `src/lib/viewTransition.ts`: `runWithViewTransition(update: () => void, types: string[] = []): void` with strict TS typing around `{ update, types }` and plain-function fallback; wrap `update` with CSS compatibility guard when `matchMedia("(prefers-reduced-motion: reduce)")` matches by calling `update()` directly.
 - `src/components/layout/ThemeToggle.tsx`: Client button rendering crisp animated Sun/Spider-Mask-Moon SVG icons, reading initial theme on mount, setting `aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}` and `aria-pressed={theme === "light"}`, calling `runWithViewTransition(() => applyTheme(next), ["theme"])`, and triggering `"toggleOn"`/`"toggleOff"` via `data-cursor="button"`.
@@ -191,6 +194,7 @@ git commit -m "feat: add dual Spider-Man theme tokens, anti-FOUC boot script, an
 ### Task 2: Procedural Web Audio Sound Engine, `UiSounds` Coordinator & `SoundToggle`
 
 **Files:**
+
 - Create: `src/lib/audio/soundEngine.ts`
 - Create: `src/components/layout/UiSounds.tsx`
 - Create: `src/components/layout/SoundToggle.tsx`
@@ -198,6 +202,7 @@ git commit -m "feat: add dual Spider-Man theme tokens, anti-FOUC boot script, an
 - Test: `src/components/layout/SoundToggle.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `cn` from `@/lib/utils`
 - Produces:
   - `export type SoundCue = "tap" | "toggleOn" | "toggleOff" | "open" | "close" | "tick" | "thwip"`
@@ -214,11 +219,7 @@ git commit -m "feat: add dual Spider-Man theme tokens, anti-FOUC boot script, an
 // src/lib/audio/soundEngine.test.ts
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
-import {
-  isSoundEnabled,
-  setSoundEnabled,
-  playSound,
-} from "./soundEngine";
+import { isSoundEnabled, setSoundEnabled, playSound } from "./soundEngine";
 import { UiSounds } from "@/components/layout/UiSounds";
 
 describe("soundEngine & UiSounds", () => {
@@ -288,6 +289,7 @@ Expected: FAIL with missing modules `@/lib/audio/soundEngine`, `./UiSounds`, `./
 - [ ] **Step 3: Implement `soundEngine.ts`, `UiSounds.tsx`, and `SoundToggle.tsx`**
 
 Implement:
+
 - `src/lib/audio/soundEngine.ts`: Singleton lazy Web Audio graph (`AudioContext` + `BiquadFilterNode` lowpass `3200Hz` + procedural `0.5s` noise impulse `ConvolverNode` + `DynamicsCompressorNode`), synthesizing crisp tactile envelopes for `"tap"`, `"toggleOn"`, `"toggleOff"`, `"open"`, `"close"`, `"tick"`, and Spider-Man `"thwip"` (short filtered noise burst + fast downward frequency sweep). Guard every storage read/write and `AudioContext` access in `try/catch`.
 - `src/components/layout/UiSounds.tsx`: Support optional prop `{ onCue?: (cue: SoundCue) => void }` defaulting to `playSound` for clean unit testing; attach document click delegation matching `a, button, [role='button'], [data-sound]` (excluding `[data-nosound]` ancestors); observe `.rise:not(.is-in)` with `IntersectionObserver` when defined and immediately mark `.is-in` if `IntersectionObserver` is missing or `prefers-reduced-motion` matches.
 - `src/components/layout/SoundToggle.tsx`: Render SVG speaker waves that animate/strikethrough on mute, set `aria-label={enabled ? "Mute sound effects" : "Unmute sound effects"}`, `data-nosound="true"`, `data-cursor="button"`, `aria-pressed={enabled}`, and trigger `"toggleOff"`/`"toggleOn"` directly when toggling.
@@ -309,6 +311,7 @@ git commit -m "feat: add procedural Web Audio soundEngine, UiSounds coordinator,
 ### Task 3: SVG Filters, Animated Glyphs, NoteCallout, GooeyTooltip & Non-Blocking `IntroSplash`
 
 **Files:**
+
 - Create: `src/components/layout/SvgFilters.tsx`
 - Create: `src/components/ui/AnimatedGlyph.tsx`
 - Create: `src/components/ui/NoteCallout.tsx`
@@ -317,6 +320,7 @@ git commit -m "feat: add procedural Web Audio soundEngine, UiSounds coordinator,
 - Test: `src/components/layout/SvgFiltersAndIntro.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `quentine` from `@/config/fonts`, `cn` from `@/lib/utils`
 - Produces:
   - `export function SvgFilters(): JSX.Element` (renders hidden `<svg aria-hidden="true">` with `<defs>` IDs `#social-gooey`, `#tip-goo`, `#icon-grain`, `#site-cursor-lens`)
@@ -367,7 +371,9 @@ describe("SvgFilters, IntroSplash & NoteCallout", () => {
   });
 
   it("renders handwritten quentine callout copy with curved SVG arrow", () => {
-    const { container } = render(<NoteCallout text="psst. try the paper side" />);
+    const { container } = render(
+      <NoteCallout text="psst. try the paper side" />,
+    );
     expect(screen.getByText("psst. try the paper side")).toBeInTheDocument();
     expect(container.querySelector("svg path")).toBeInTheDocument();
   });
@@ -382,6 +388,7 @@ Expected: FAIL with missing modules `./SvgFilters`, `./IntroSplash`, `@/componen
 - [ ] **Step 3: Implement `SvgFilters.tsx`, `AnimatedGlyph.tsx`, `NoteCallout.tsx`, `GooeyTooltip.tsx`, and `IntroSplash.tsx`**
 
 Implement:
+
 - `src/components/layout/SvgFilters.tsx`: Include exact spec parameters (`#social-gooey`: `feGaussianBlur stdDeviation="8"` + `feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8"`; `#tip-goo`: `feGaussianBlur stdDeviation="2.2"` + `20 -7`; `#icon-grain`: `feTurbulence` fractal noise composite; `#site-cursor-lens`: `feImage` radial gradient displacement + RGB `feDisplacementMap` offsets blended with `screen` — zero external URLs!).
 - `src/components/ui/AnimatedGlyph.tsx`: Clean stroke-based SVG icon set for all `GlyphName` values (`strokeWidth={1.75}`, crisp viewBox `0 0 24 24`) with CSS `.glyph` class so parent hover/active states animate strokes subtly.
 - `src/components/ui/NoteCallout.tsx`: Apply `quentine.className`, render cursive margin text and SVG curved arrow with animated stroke reveal, and wire `.note-callout-fade` scroll fade over the first `240px` (CSS scroll-driven `animation-timeline: scroll()` where supported, plus lightweight passive scroll fallback opacity).
@@ -405,6 +412,7 @@ git commit -m "feat: add SvgFilters, AnimatedGlyph, NoteCallout, GooeyTooltip, a
 ### Task 4: WebGL2 `SkyBackdrop`, Rooftop `SpiderWebCanvas` & Animated `Signature`
 
 **Files:**
+
 - Create: `src/features/portfolio/gl/skyShader.ts`
 - Create: `src/features/portfolio/gl/SkyBackdrop.tsx`
 - Create: `src/features/portfolio/gl/webShader.ts`
@@ -413,6 +421,7 @@ git commit -m "feat: add SvgFilters, AnimatedGlyph, NoteCallout, GooeyTooltip, a
 - Test: `src/features/portfolio/gl/WebGlCanvases.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `readStoredTheme` from `@/lib/theme`; `cn` from `@/lib/utils`
 - Produces:
   - `export type SkyPreset = "storm" | "rain" | "clear" | "partly" | "sunset"`
@@ -471,6 +480,7 @@ Expected: FAIL with missing shader/component modules.
 - [ ] **Step 3: Implement `skyShader.ts`, `SkyBackdrop.tsx`, `webShader.ts`, `SpiderWebCanvas.tsx`, and `Signature.tsx`**
 
 Implement:
+
 - `src/features/portfolio/gl/skyShader.ts`: Export `SkyPreset`, `parseSkyPreset(...)`, vertex shader (`#version 300 es` full-screen quad), and fragment shader (`#version 300 es` rendering procedural NYC skyline silhouettes, volumetric FBM clouds, moon/sun disc, twinkling stars + periodic shooting star, 3-layer angled neon-lit rain streaks, lightning flash cloud lighting, subtle upper-corner comic halftone dot screen, ordered 8-bit dither, and premultiplied alpha fade toward `--background`, driven by uniforms `u_time`, `u_resolution`, `u_light`, `u_rain`, `u_cloudCover`, `u_storm`, `u_sunset`).
 - `src/features/portfolio/gl/SkyBackdrop.tsx`: Mount `<canvas>` inside `pointer-events-none fixed inset-x-0 top-0 h-[22rem] -z-10` with subtle CSS Spider-Verse gradient fallback; compile program cleanly if `gl` exists, update theme light/dark on `html.dark` / `"theme-change"`, parse `?sky=` via `parseSkyPreset`, throttle/pause via `IntersectionObserver`, `document.visibilityState === "hidden"`, and `matchMedia("(prefers-reduced-motion: reduce)")`, and delete buffers/program cleanly on unmount.
 - `src/features/portfolio/gl/webShader.ts` & `SpiderWebCanvas.tsx`: GLSL 300 es procedural radial + spiral web strands anchored across corners, drifting rooftop rain/embers (subtle glowing particles in dark mode), `u_pointer` displacement/tension, and `u_ripple` ring buffer (last 4 clicks) expanding along strands; mount cleanly in footer background with resize/visibility/reduced-motion lifecycle cleanup.
@@ -493,11 +503,13 @@ git commit -m "feat: add WebGL2 SkyBackdrop, interactive SpiderWebCanvas, and an
 ### Task 5: Refractive WebGL+SVG `SpiderCursor` & `AgentPlainTextModal` (`/agent.md` + `/llms.txt`)
 
 **Files:**
+
 - Create: `src/components/layout/SpiderCursor.tsx`
 - Create: `src/components/layout/AgentPlainTextModal.tsx`
 - Test: `src/components/layout/CursorAndAgentModal.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `AnimatedGlyph` from `@/components/ui/AnimatedGlyph`; `cn` from `@/lib/utils`
 - Produces:
   - `export type CursorVariant = "dot" | "button" | "link" | "external" | "zoom" | "close" | "text"`
@@ -556,9 +568,11 @@ describe("SpiderCursor & AgentPlainTextModal", () => {
   });
 
   it("fetches /agent.md safely without dangerouslySetInnerHTML, copies text, and closes on Escape", async () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response("# Agent Manifest\nTushar Kanti Dey", { status: 200 }),
-    );
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(
+        new Response("# Agent Manifest\nTushar Kanti Dey", { status: 200 }),
+      );
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
     const onClose = vi.fn();
@@ -575,7 +589,11 @@ describe("SpiderCursor & AgentPlainTextModal", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: /copy/i }));
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith("# Agent Manifest\nTushar Kanti Dey"));
+    await waitFor(() =>
+      expect(writeText).toHaveBeenCalledWith(
+        "# Agent Manifest\nTushar Kanti Dey",
+      ),
+    );
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -591,6 +609,7 @@ Expected: FAIL with missing modules `./SpiderCursor`, `./AgentPlainTextModal`.
 - [ ] **Step 3: Implement `SpiderCursor.tsx` and `AgentPlainTextModal.tsx`**
 
 Implement:
+
 - `src/components/layout/SpiderCursor.tsx`: Check `matchMedia("(hover: hover) and (pointer: fine)")` and `!matchMedia("(prefers-reduced-motion: reduce)")` cleanly inside effect + state; watch active modal dialogs via `MutationObserver` on `document.body` (`dialog[open], [role="dialog"][aria-modal="true"]`) and switch cursor visibility off + suspend RAF loop immediately when a modal is open or `touchstart` fires; resolve `[data-cursor]` from hovered element (`dot` `22px`, `button` `40px`, `link` `48px` arrow glyph, `external` `48px` diag arrow, `zoom` `52px` reticle, `close` `52px` X, `text` `2.5px` x `22px` caret); combine CSS `backdrop-filter` + SVG `url(#site-cursor-lens)` layer and optional tiny WebGL rim canvas when supported.
 - `src/components/layout/AgentPlainTextModal.tsx`: Portal into `document.body` when `open`, render `role="dialog" aria-modal="true" aria-label="Agent Plain-Text Profile"`, fetch `"/agent.md"` with `AbortController` + safe fallback message if fetch fails, render text purely as React text node inside `<pre className="font-mono ...">` (strictly zero `dangerouslySetInnerHTML`), add top/bottom progressive CSS gradient/blur fade masks over the scroll viewport, header Copy button (`navigator.clipboard.writeText`), links to `/agent.md` & `/llms.txt`, Close button (`[data-cursor="close"]`), and `Escape` / backdrop click dismissal.
 
@@ -611,6 +630,7 @@ git commit -m "feat: add desktop SpiderCursor reticle and accessible AgentPlainT
 ### Task 6: Centered Floating `Navbar`, `UtilityControls`, `SiteBackBar`, `SpideyStatusPill`, Rebuilt `Footer`, Global `SiteShell` & Spider-Verse `global-not-found`
 
 **Files:**
+
 - Create: `src/components/layout/UtilityControls.tsx`
 - Create: `src/components/layout/SiteBackBar.tsx`
 - Create: `src/components/layout/SpideyStatusPill.tsx`
@@ -632,6 +652,7 @@ git commit -m "feat: add desktop SpiderCursor reticle and accessible AgentPlainT
 - Test: `src/components/layout/SiteShell.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `SvgFilters`, `IntroSplash`, `UiSounds`, `SpiderCursor`, `SkyBackdrop`, `SpiderWebCanvas`, `Signature`, `ThemeToggle`, `SoundToggle`, `AgentPlainTextModal`, `NoteCallout`, `GooeyTooltip`, `AnimatedGlyph`, `CommandPalette`, `useSystemStatus`
 - Produces:
   - `export function Navbar(): JSX.Element` (compact centered floating pill on `md+` with Logo `Home`, `Work` `/#selected-work`, `Credentials` `/credentials`, `Notes` `/engineering-notes`, `CommandPalette` trigger, Motion `layoutId="nav-pill"`, `transitionTypes`, `AnimatedGlyph`; `<md` renders compact left-aligned pill + mobile drawer + `CommandPalette` so top-right viewport stays free)
@@ -660,25 +681,44 @@ describe("Global Spider-Man Navigation & Chrome", () => {
 
   it("renders centered pill links and CommandPalette inside Navbar", () => {
     render(<Navbar />);
-    expect(screen.getByRole("link", { name: /home/i })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("link", { name: /work/i })).toHaveAttribute("href", "/#selected-work");
-    expect(screen.getByRole("link", { name: /credentials/i })).toHaveAttribute("href", "/credentials");
-    expect(screen.getByRole("link", { name: /notes/i })).toHaveAttribute("href", "/engineering-notes");
+    expect(screen.getByRole("link", { name: /home/i })).toHaveAttribute(
+      "href",
+      "/",
+    );
+    expect(screen.getByRole("link", { name: /work/i })).toHaveAttribute(
+      "href",
+      "/#selected-work",
+    );
+    expect(screen.getByRole("link", { name: /credentials/i })).toHaveAttribute(
+      "href",
+      "/credentials",
+    );
+    expect(screen.getByRole("link", { name: /notes/i })).toHaveAttribute(
+      "href",
+      "/engineering-notes",
+    );
   });
 
   it("shows theme-aware NoteCallout in UtilityControls and opens AgentPlainTextModal", () => {
     render(<UtilityControls />);
     expect(screen.getByText(/psst\. try the paper side/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /plain-text agent/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /plain-text agent/i }),
+    ).toBeInTheDocument();
   });
 
   it("expands SpideyStatusPill on click, links to /#devops, and closes on Escape", () => {
     const { container } = render(<SpideyStatusPill />);
     expect(container.querySelector(".spidey-status-pill")).toBeInTheDocument();
-    const toggle = screen.getByRole("button", { name: /spidey-sense system status/i });
+    const toggle = screen.getByRole("button", {
+      name: /spidey-sense system status/i,
+    });
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("link", { name: /devops/i })).toHaveAttribute("href", "/#devops");
+    expect(screen.getByRole("link", { name: /devops/i })).toHaveAttribute(
+      "href",
+      "/#devops",
+    );
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -687,7 +727,9 @@ describe("Global Spider-Man Navigation & Chrome", () => {
   it("renders Footer signature, web canvas, and social tooltips", () => {
     render(<Footer />);
     expect(screen.getByLabelText(/Tushar Kanti Dey/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /copy email/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /copy email/i }),
+    ).toBeInTheDocument();
   });
 });
 ```
@@ -700,6 +742,7 @@ Expected: FAIL with missing `UtilityControls`, `SpideyStatusPill`, updated `Navb
 - [ ] **Step 3: Implement chrome components, mount `SiteShell` globally, style `global-not-found.tsx` / `error.tsx`, and remove duplicate per-route chrome**
 
 Implement:
+
 - `src/components/layout/Navbar.tsx`: Rebuild into compact centered floating pill (`md:fixed md:top-4 md:left-1/2 md:-translate-x-1/2 md:z-40`) with `layoutId="nav-pill"`, active route detection (`usePathname()`), `<Link transitionTypes={[...]} />`, `AnimatedGlyph`, and `<md` responsive mobile toggle drawer + left-aligned brand pill so top-right viewport stays free for `UtilityControls`. Note: mock/safe fallback if `usePathname()` returns `""` or `null` in unit tests.
 - `src/components/layout/UtilityControls.tsx`: Fixed top-right bar hosting Agent plain-text modal button (`aria-label="Plain-text agent profile"`, `setOpen(true)`), `SoundToggle`, `ThemeToggle`, `NoteCallout` (listens for `"theme-change"` to show `"psst. try the paper side"` in dark mode vs `"back to symbiote mode?"` in light mode), and `<AgentPlainTextModal open={open} onClose={...} />`.
 - `src/components/layout/SiteBackBar.tsx` & `SpideyStatusPill.tsx`: Build `SiteBackBar` with `AnimatedGlyph name="arrow"` and `SpideyStatusPill` using `useSystemStatus()` (`telemetry` + `logs` + quick sound/theme buttons + `<Link href="/#devops">Open DevOps Telemetry</Link>` + `aria-label="Spidey-Sense system status"` trigger + Escape/outside-click close + `.spidey-status-pill` class).
@@ -725,6 +768,7 @@ git commit -m "feat: wire global SiteShell, floating pill Navbar, UtilityControl
 ### Task 7: WebGL2 `AvatarMorph` Shader Portrait, Gooey `LinkPreview` & `Hero` / `About` Upgrades
 
 **Files:**
+
 - Create: `src/features/portfolio/gl/avatarShader.ts`
 - Create: `src/features/portfolio/components/AvatarMorph.tsx`
 - Create: `src/components/ui/LinkPreview.tsx`
@@ -734,6 +778,7 @@ git commit -m "feat: wire global SiteShell, floating pill Navbar, UtilityControl
 - Test: `src/features/portfolio/components/HeroAboutMorph.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `AnimatedGlyph` from `@/components/ui/AnimatedGlyph`, `NoteCallout` from `@/components/ui/NoteCallout`, `nasalization` / `mono` from `@/config/fonts`, `cn` from `@/lib/utils`
 - Produces:
   - `export function AvatarMorph({ src, alt, width, height, className }: { src: string; alt: string; width: number; height: number; className?: string }): JSX.Element` (renders crisp `<Image>` fallback underneath `<canvas>` shader; toggles symbiote-halftone-chromatic morph via hover/click button `aria-label="Morph portrait"` and `[data-cursor="zoom"]`; respects `prefers-reduced-motion`)
@@ -771,7 +816,14 @@ describe("AvatarMorph, LinkPreview, Hero & About", () => {
       .spyOn(HTMLCanvasElement.prototype, "getContext")
       .mockReturnValue(null);
 
-    render(<AvatarMorph src="/images/me.png" alt="Tushar portrait" width={160} height={160} />);
+    render(
+      <AvatarMorph
+        src="/images/me.png"
+        alt="Tushar portrait"
+        width={160}
+        height={160}
+      />,
+    );
     const btn = screen.getByRole("button", { name: /morph portrait/i });
     expect(screen.getByAltText("Tushar portrait")).toBeInTheDocument();
     expect(btn).toHaveAttribute("aria-pressed", "false");
@@ -783,7 +835,12 @@ describe("AvatarMorph, LinkPreview, Hero & About", () => {
 
   it("renders LinkPreview gooey card details and external cursor hint", () => {
     render(
-      <LinkPreview href="https://example.com" title="AZMTH" subtitle="Full Stack Engineer" meta="2024–2026">
+      <LinkPreview
+        href="https://example.com"
+        title="AZMTH"
+        subtitle="Full Stack Engineer"
+        meta="2024–2026"
+      >
         AZMTH
       </LinkPreview>,
     );
@@ -800,7 +857,9 @@ describe("AvatarMorph, LinkPreview, Hero & About", () => {
       </>,
     );
     expect(container.querySelectorAll(".word-rise").length).toBeGreaterThan(2);
-    expect(screen.getByText(/friendly neighborhood systems engineer/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/friendly neighborhood systems engineer/i),
+    ).toBeInTheDocument();
   });
 });
 ```
@@ -813,6 +872,7 @@ Expected: FAIL with missing `AvatarMorph`, `LinkPreview`, `.word-rise`, or callo
 - [ ] **Step 3: Implement `avatarShader.ts`, `AvatarMorph.tsx`, `LinkPreview.tsx`, `button.tsx` sheen, `Hero.tsx`, and `About.tsx`**
 
 Implement:
+
 - `src/features/portfolio/gl/avatarShader.ts` & `AvatarMorph.tsx`: GLSL 300 es fragment shader computing radial FBM burn progress `u_morph` (`0 -> 1` smoothstep) between sampled `/images/me.png` (`u_tex`, `UNPACK_FLIP_Y_WEBGL = true`) and a stylized Spider-Verse comic halftone shader (Ben-Day dot screening + `#ec1d43` crimson / `#297ef5` cobalt chromatic channel split + deep ink shadow quantization); render `<Image src={src} alt={alt} width={width} height={height} priority />` directly underneath so LCP stays immediate even without WebGL2, wrapped inside `<button type="button" aria-label="Morph portrait" aria-pressed={morphed} data-cursor="zoom" data-sound="thwip">`.
 - `src/components/ui/LinkPreview.tsx`: Floating gooey card layered under `#social-gooey` displaying `title`, `subtitle`, and `meta` cleanly on hover/focus without blocking layout flow (`pointer-events-none`), attaching `data-cursor={external ? "external" : "link"}`.
 - `src/components/ui/button.tsx` & `src/features/portfolio/components/sections/Hero.tsx`: Upgrade `btn-primary` / `btn-outline-hero` with Spider-Crimson sheen and semantic contrast; replace hardcoded dark colors in `Hero.tsx` with `text-foreground`/`text-muted-foreground`/`border-border`; split main headline & tagline words into staggered `.word-rise` spans (`style={{ "--word-delay": "${i * 16}ms" }}`); add crimson/cobalt Spider-Verse system badge (`data-cursor="button"` on primary actions).
@@ -835,6 +895,7 @@ git commit -m "feat: add WebGL2 AvatarMorph portrait shader, LinkPreview gooey c
 ### Task 8: Interactive `ViewModeToggle`, `Projects` / `ProjectCard`, `Skills` / `TechBadge`, `Experience`, `DevOps` & `Contact`
 
 **Files:**
+
 - Create: `src/components/ui/ViewModeToggle.tsx`
 - Modify: `src/features/case-studies/components/Projects.tsx`
 - Modify: `src/features/case-studies/components/ProjectCard.tsx`
@@ -848,6 +909,7 @@ git commit -m "feat: add WebGL2 AvatarMorph portrait shader, LinkPreview gooey c
 - Test: `src/features/portfolio/components/HomeSections.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `LinkPreview`, `GooeyTooltip`, `AnimatedGlyph`, `resolveTechStackItem`, `projectsData`, `experienceData`, `useSystemStatus`
 - Produces:
   - `export type ViewMode = "grid" | "list"`
@@ -919,7 +981,10 @@ describe("ViewModeToggle & Home Sections", () => {
         <DevOps />
       </>,
     );
-    expect(screen.getByRole("link", { name: /AZMTH/i })).toHaveAttribute("href", "https://azmth.in/");
+    expect(screen.getByRole("link", { name: /AZMTH/i })).toHaveAttribute(
+      "href",
+      "https://azmth.in/",
+    );
     expect(container.querySelector(".surface-terminal")).toBeInTheDocument();
   });
 });
@@ -933,6 +998,7 @@ Expected: FAIL with missing `ViewModeToggle`, list view markup, and `.surface-te
 - [ ] **Step 3: Implement `ViewModeToggle.tsx` and update `Projects`, `ProjectCard`, `Skills`, `TechBadge`, `Experience`, `ExperienceCard`, `DevOps`, `Contact`, and `ContactSocials`**
 
 Implement:
+
 - `src/components/ui/ViewModeToggle.tsx`: Compact segmented toggle pill (`Grid` `aria-label="Grid view"` / `List` `aria-label="List view"` buttons with `aria-pressed`, `localStorage[storageKey]` persistence guarded against invalid strings & `SecurityError`, `ViewTransition` helper call when toggling).
 - `Projects.tsx` & `ProjectCard.tsx`: Embed `<ViewModeToggle storageKey="projects-view" defaultMode="grid" />`; in `list` mode render `<ul className="hover-dim-list ...">` rows with project year/category, gooey `LinkPreview`, tech chips, and `transitionTypes={["nav-forward"]}` case-study links; in `grid` mode replace hardcoded `bg-black`/`text-white` with `bg-card`/`text-card-foreground`/`border-border` and Spider-Verse subtle corner halftone overlay on hover.
 - `Skills.tsx`, `SkillTierBlock.tsx` / `SkillCategoryCard.tsx`, & `TechBadge.tsx`: Replace hardcoded dark classes with semantic theme tokens (`bg-card`, `text-foreground`, `border-border`) and add `#tip-goo` / `GooeyTooltip` preview descriptions (`resolveTechStackItem`) on `TechBadge`.
@@ -957,6 +1023,7 @@ git commit -m "feat: add list/grid toggles, hover blur rows, gooey badges, and s
 ### Task 9: `ReadingProgressMenu`, `SharePage`, Interactive `ArticleToc`, Sub-Page Theme Parity & Detail Obsidian Islands
 
 **Files:**
+
 - Create: `src/components/layout/ReadingProgressMenu.tsx`
 - Create: `src/components/layout/SharePage.tsx`
 - Modify: `src/features/engineering-notes/components/ArticleToc.tsx`
@@ -991,6 +1058,7 @@ git commit -m "feat: add list/grid toggles, hover blur rows, gooey badges, and s
 - Test: `src/components/layout/ReadingAndSubpages.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `ViewModeToggle`, `SiteBackBar`, `AnimatedGlyph`, `LinkPreview`, `transitionTypes`
 - Produces:
   - `export interface ReadingSectionItem { id: string; title: string; level?: number }`
@@ -999,7 +1067,7 @@ git commit -m "feat: add list/grid toggles, hover blur rows, gooey badges, and s
 
 - [ ] **Step 1: Write the failing tests for `ReadingProgressMenu`, `SharePage`, `NotesListClient`, and light-mode technical island contrast**
 
-```tsx
+````tsx
 // src/components/layout/ReadingAndSubpages.test.tsx
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, beforeEach, vi } from "vitest";
@@ -1044,10 +1112,17 @@ describe("ReadingProgressMenu, SharePage & Subpage Parity", () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { share: undefined, clipboard: { writeText } });
 
-    render(<SharePage title="Kafka Scale" url="https://www.tushardevx01.tech/work/kafka" />);
+    render(
+      <SharePage
+        title="Kafka Scale"
+        url="https://www.tushardevx01.tech/work/kafka"
+      />,
+    );
     fireEvent.click(screen.getByRole("button", { name: /share/i }));
     await waitFor(() =>
-      expect(writeText).toHaveBeenCalledWith("https://www.tushardevx01.tech/work/kafka"),
+      expect(writeText).toHaveBeenCalledWith(
+        "https://www.tushardevx01.tech/work/kafka",
+      ),
     );
   });
 
@@ -1078,7 +1153,7 @@ describe("ReadingProgressMenu, SharePage & Subpage Parity", () => {
     expect(container.querySelector("ul.hover-dim-list")).toBeInTheDocument();
   });
 });
-```
+````
 
 - [ ] **Step 2: Run test to verify it fails**
 
@@ -1088,6 +1163,7 @@ Expected: FAIL with missing `ReadingProgressMenu`, `SharePage`, `NotesListClient
 - [ ] **Step 3: Implement `ReadingProgressMenu`, `SharePage`, `ArticleToc` interactivity, `NotesListClient` List/Grid toggle, semantic theme parity & dark obsidian islands across detail/sub-pages**
 
 Implement:
+
 - `src/components/layout/ReadingProgressMenu.tsx`: Support either explicit `items`/`activeId`/`onSelect` (used by `CaseStudyShell`) or DOM heading discovery (`containerSelector`, `headingLevels` — used by `ArticlePage`). Compute document/container scroll percentage (`0..100`) mapped to SVG `<circle strokeDasharray strokeDashoffset>`, toggle TOC drawer with `Escape` and `pointerdown` outside-click close handlers, use `.reading-menu surface-terminal` classes for dark obsidian contrast in both themes and CSS `:has(.reading-menu)` pill coordination.
 - `src/components/layout/SharePage.tsx`: Render accessible button (`aria-label="Share page"`) invoking `navigator.share({ title, url: resolvedUrl })` when defined (ignoring `AbortError`), otherwise writing to `navigator.clipboard.writeText(resolvedUrl)` with `check` glyph feedback.
 - `CaseStudyShell.tsx`, `CaseStudyHeader.tsx`, `CaseStudyIndex.tsx`, `CaseStudySection.tsx`, `CaseStudyRenderer.tsx`, `SectionHeading.tsx`, `DecisionRecord.tsx`, `ChallengeRecord.tsx`, `RelatedProjects.tsx`, `MetricGrid.tsx`, `src/app/work/[slug]/page.tsx`: Replace hardcoded `bg-black` / `bg-[#07070a]` / `text-white` on outer shells, headings, prose, metadata, and standard cards with semantic theme tokens (`bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`); wire `<SiteBackBar href="/#selected-work" label="Back to Selected Work" />` and `<SharePage />` + `<ReadingProgressMenu />`; remove `CaseStudyIndex`'s redundant mobile sticky top bar (`lg:hidden`) while keeping `lg:block` desktop left sidebar; mark `CodeBlock.tsx`, `AsciiDiagram.tsx`, and `TechnicalMatrix.tsx` with `.surface-terminal` dark obsidian styling.
@@ -1111,10 +1187,12 @@ git commit -m "feat: add ReadingProgressMenu, SharePage, interactive ArticleToc,
 ### Task 10: Full-Repo Formatting, Lint, Typecheck, Test Suite & Production Build Verification
 
 **Files:**
+
 - Modify (if needed by format/lint fixes): affected UI files from Tasks 1–9
 - Test: entire repository test suite (`npm test`)
 
 **Interfaces:**
+
 - Consumes: project npm scripts (`format:check`, `lint`, `typecheck`, `test`, `build`)
 - Produces: Verified green check across formatting, linting, TypeScript, Vitest suite, and Next.js production build.
 
@@ -1145,4 +1223,5 @@ git status -s
 git add -- src/
 git commit -m "chore: verify formatting, lint, types, tests, and production build"
 ```
+
 (Skip commit if working tree is already clean from Task 9.)

@@ -17,6 +17,7 @@ Unlike a greenfield portfolio rewrite, `dossier` already has a production-harden
 ## 2. Goals, Non-Goals & Anti-Goals
 
 ### Goals
+
 - **Dual Spider-Man Theme System:** Default to **Spider-Verse Noir** (deep obsidian `#0b0b0f`, Spider-Crimson `#e11d48`, electric web-cyan/cobalt accents) with an instant **Daily Bugle / Comic Paper** light mode (`#faf6f2` warm off-white, deep ink `#151418`, crimson/cobalt accents), toggled via a View Transitions blur crossfade and persisted in `localStorage["theme"]` without FOUC.
 - **Non-Blocking Intro & Live WebGL2 Atmosphere:** Replace the 1.5s blocking `PreLoader` with a non-blocking 720ms `IntroSplash` overlay so SSR content renders immediately underneath, backed by a live **WebGL2 Rainy NYC Sky** top backdrop (`SkyBackdrop`) and an interactive **WebGL2 Rooftop Web-Strand & Embers** footer (`SpiderWebCanvas`).
 - **Tactile Micro-Interactions & Custom Hardware-Accelerated Effects:**
@@ -29,11 +30,13 @@ Unlike a greenfield portfolio rewrite, `dossier` already has a production-harden
 - **Full Sub-Page Theme Parity:** Migrate hardcoded `bg-black` / `text-white` sub-pages (`/credentials`, `/engineering-notes`, `/engineering-notes/[slug]`, `/work/[slug]`, `/resume`, `global-not-found`) to semantic theme tokens so both Spider-Verse Noir and Comic Paper Light render with WCAG AA contrast.
 
 ### Non-Goals
+
 - Do **not** alter database schemas (`src/server/db/schema.ts`), repositories, API route contracts (`/api/send`, `/api/credentials`, `/api/health`, `/api/version`), security middleware (`src/proxy.ts`), or CSP nonces beyond keeping existing `next.config.ts` CSP directives valid.
 - Do **not** replace `dossier`'s existing portfolio sections (`Hero`, `About`, `Selected Work`, `Production Control Center`, `Technology Matrix`, `Experience`, `Open Channel`) or remove `CommandPalette`.
 - Do **not** add external third-party Spotify OAuth, Cal.com scripts, or external analytics SaaS trackers that violate `next.config.ts` CSP or require new runtime secrets.
 
 ### Anti-Goals
+
 - Blocking initial page paint or hurting SEO/SSR readability with a JavaScript-gated preloader.
 - Shipping heavy unoptimized runtime dependencies (keep new npm packages at zero; build shaders, audio synthesis, SVG filters, and typography animations natively with React 19, Motion 13, Tailwind 3.4, and browser WebGL2/Web Audio APIs).
 - Breaking reduced-motion accessibility (`prefers-reduced-motion: reduce`), keyboard focus visibility, or existing Vitest unit/integration tests.
@@ -53,22 +56,29 @@ Unlike a greenfield portfolio rewrite, `dossier` already has a production-harden
 ## 4. Approaches Considered
 
 ### Approach A — Full Layout Clone of `subham12r.dev`
+
 Rewrite `dossier` into a compact single-column `max-w-2xl` personal feed matching `subham12r.dev`'s exact section order and removing `Production Control Center`, `CommandPalette`, and the full-width grid layout.
-- *Trade-off:* Loses `dossier`'s strongest DevOps identity (`DevOps` live telemetry panel, `Technology Matrix`, `CommandPalette`, two-column editorial case studies).
+
+- _Trade-off:_ Loses `dossier`'s strongest DevOps identity (`DevOps` live telemetry panel, `Technology Matrix`, `CommandPalette`, two-column editorial case studies).
 
 ### Approach B — Pure CSS & Motion Re-Skin
-Change color variables in `globals.css` to red/blue/black and add Framer Motion hover animations to existing cards without WebGL2 shaders, Web Audio SFX, refractive cursor, or SVG gooey filters.
-- *Trade-off:* Delivers a superficial color swap rather than the signature interactive craft requested ("this type ui/animation").
 
-### Approach C — Preserve Dossier Architecture + Rebuild Visual/Motion/WebGL2 Layer in Spider-Man Theme *(Selected)*
+Change color variables in `globals.css` to red/blue/black and add Framer Motion hover animations to existing cards without WebGL2 shaders, Web Audio SFX, refractive cursor, or SVG gooey filters.
+
+- _Trade-off:_ Delivers a superficial color swap rather than the signature interactive craft requested ("this type ui/animation").
+
+### Approach C — Preserve Dossier Architecture + Rebuild Visual/Motion/WebGL2 Layer in Spider-Man Theme _(Selected)_
+
 Keep `dossier`'s full-stack architecture, routes, backend, and core sections intact while rebuilding the global shell, theme system, SVG filter pipeline, WebGL2 sky/rooftop/avatar shaders, WebGL reticle cursor, procedural Web Audio SFX, floating reading controls, and micro-interactions in a Spider-Verse Noir + Comic Paper dual theme.
-- *Why selected:* Delivers 100% of the visual and interactive depth of `subham12r.dev` tailored to Spider-Man while preserving all existing DevOps telemetry, DB-backed notes/credentials, and case study infrastructure.
+
+- _Why selected:_ Delivers 100% of the visual and interactive depth of `subham12r.dev` tailored to Spider-Man while preserving all existing DevOps telemetry, DB-backed notes/credentials, and case study infrastructure.
 
 ---
 
 ## 5. Architecture & User-Facing Design
 
 ### 5.1 Dual Theme System & Anti-FOUC Boot
+
 - **Themes:**
   - `dark` (**Spider-Verse Noir**, default when no preference is stored): `--background: 240 20% 4%` (`#08080c`), `--foreground: 220 20% 94%`, `--primary: 348 83% 56%` (Spider-Crimson `#ec1d43`), `--secondary: 214 90% 56%` (Electric Web-Cobalt `#297ef5`), `--accent: 190 95% 55%` (Spider-Verse Glitch Cyan).
   - `light` (**Daily Bugle Comic Paper**): `--background: 34 38% 96%` (`#faf6f2`), `--foreground: 240 16% 10%` (`#16161d`), `--primary: 348 82% 46%`, `--secondary: 220 82% 48%`, `--accent: 348 82% 46%`.
@@ -76,6 +86,7 @@ Keep `dossier`'s full-stack architecture, routes, backend, and core sections int
 - **View Transition Switch:** `ThemeToggle` updates `html.dark` + `localStorage["theme"]` inside `document.startViewTransition({ update, types: ["theme"] })` (falling back cleanly where unsupported), triggering a 400ms `8px` blur crossfade (`:active-view-transition-type(theme)`).
 
 ### 5.2 Global Chrome, SVG Filters & Non-Blocking Intro (Global Across All Routes)
+
 - **Root Layout Ownership (`RootLayout` -> `SiteShell`):** `SvgFilters`, `SpiderCursor`, `UiSounds`, `IntroSplash`, `SkyBackdrop`, `Navbar`, `UtilityControls`, and `Footer` (with `SpiderWebCanvas` + `SpideyStatusPill`) all live inside a client `SiteShell` mounted once by `src/app/layout.tsx` (`RootLayout` stays a Server Component). WebGL2 contexts persist across `nav-forward` / `nav-back` View Transitions with zero teardown flicker.
   - Remove redundant per-page `<Background />`, `<Navbar />`, and `<Footer />` mounts from `HomePageShell`, `src/app/engineering-notes/layout.tsx`, `src/app/credentials/page.tsx`, `src/app/credentials/[slug]/page.tsx`, and `src/features/resume/components/ResumePage.tsx`, and replace `ArticleFooter` in `ArticlePage.tsx` with the global `Footer`.
   - Add a clean `SiteBackBar` (`Back to Selected Work` / `Back to Engineering Notes` with `transitionTypes={["nav-back"]}`) on `/work/[slug]` and `/engineering-notes/[slug]` above detail headers, with top padding tuned (`pt-24 sm:pt-28`) to clear the centered `Navbar` and `SkyBackdrop` fade smoothly.
@@ -94,6 +105,7 @@ Keep `dossier`'s full-stack architecture, routes, backend, and core sections int
     3. **Theme Toggle** (Spider-Verse Noir <-> Daily Bugle Paper).
 
 ### 5.3 Live WebGL2 Canvases (`src/features/portfolio/gl/`)
+
 - **`SkyBackdrop.tsx` (`WebGL2`):**
   - Full-width `h-[22rem]` top atmospheric canvas fading smoothly into `--background`.
   - GLSL 300 es shader rendering a dark rainy Spider-Verse NYC skyline silhouette + moody volumetric FBM clouds, directional moonlight/sun arc, twinkling stars + periodic shooting star, 3-layer angled neon-lit rain, occasional lightning bolts with internal cloud illumination, subtle comic Ben-Day halftone vignette near the upper corners, and 8-bit ordered dithering in premultiplied alpha.
@@ -104,12 +116,14 @@ Keep `dossier`'s full-stack architecture, routes, backend, and core sections int
   - Controlled via `IntersectionObserver`, `document.hidden`, and `prefers-reduced-motion`.
 
 ### 5.4 Avatar Morph, Custom Cursor, Sound Engine & Gooey Previews
+
 - **`AvatarMorph.tsx`:** Replaces the static `<img>` in `About.tsx`. Loads `/images/me.png` into a WebGL2 canvas (matching the rounded portrait frame while keeping `<Image>` as instant fallback/LCP base). On pointer hover or click toggle, runs an FBM radial **symbiote / molten crimson burn** fragment shader transitioning smoothly between the natural portrait and an in-shader Spider-Verse comic look (halftone dot screening + crimson/cyan chromatic edge split + high-contrast ink shadows), with keyboard button accessibility (`aria-label="Morph portrait"`).
 - **`SpiderCursor.tsx`:** Desktop-only (`(hover: hover) and (pointer: fine)`). Tracks pointer with velocity-based squash-and-stretch, renders the WebGL velocity specular rim highlight + Chromium SVG `#site-cursor-lens` displacement refraction, and morphs across `[data-cursor]` targets (`dot` 22px, `button` 40px, `link` 48px arrow, `external` 48px diagonal arrow, `zoom` 52px search/web reticle, `close` 52px X, `text` 2.5px caret). Automatically hides over touch input, `prefers-reduced-motion`, and open `<dialog>` / full-screen overlays.
 - **`soundEngine.ts` + `UiSounds.tsx`:** Pure Web Audio synthesizer (`tap`, `toggleOn`, `toggleOff`, `open`, `close`, `tick`, `thwip`) routed through a master lowpass `BiquadFilter` (`3200Hz`), 0.5s procedural `ConvolverNode` reverb, and `DynamicsCompressorNode`. Delegated click listener triggers `tap` (or `data-sound` cue) on interactive controls unless `[data-nosound]`.
 - **`LinkPreview.tsx` & `GooeyTooltip.tsx`:** Morphing `#social-gooey` cards popping out of tech badges, project links, and footer social pills (`ContactSocials` + `Footer`), plus `#tip-goo` tooltips on footer items and `NoteCallout` handwritten `quentine` annotations with SVG `pathLength` draw-in arrows.
 
 ### 5.5 Homepage, List Views & Reading Experience
+
 - **Hero & Sections:**
   - `Hero.tsx`: Word-by-word masked blur-rise headline animation (`--words-start`, staggered `16ms` per word), crimson/cobalt Spider-Verse accent badge, and subtle radial web-grid ambient highlight (`btn-primary` + `btn-outline-hero` with Spider-Crimson sheen).
   - `About.tsx`: Integrates `AvatarMorph`, `NoteCallout` (`"friendly neighborhood systems engineer"`), and interactive `IconLink` / `LinkPreview` location & contact links.
