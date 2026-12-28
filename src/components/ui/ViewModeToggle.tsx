@@ -127,6 +127,7 @@ export function ViewModeToggle({
     }
 
     runWithViewTransition(() => {
+      activeModeRef.current = nextMode;
       writeStoredViewMode(storageKey, nextMode);
       setInternalMode(nextMode);
       onChangeRef.current?.(nextMode);

@@ -162,7 +162,7 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
       whileHover={shouldReduceMotion ? undefined : "hover"}
       viewport={{ once: true, margin: "-40px" }}
       variants={cardVariants}
-      className="group relative flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 text-card-foreground shadow-sm transition-colors duration-300 hover:border-primary/45 hover:shadow-md sm:p-7 md:p-8"
+      className="group/card relative flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 text-card-foreground shadow-sm transition-colors duration-300 hover:border-primary/45 hover:shadow-md sm:p-7 md:p-8"
       style={{
         transform: shouldReduceMotion ? "none" : undefined,
       }}
@@ -171,7 +171,7 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
       <div
         aria-hidden="true"
         data-testid="project-halftone-sheen"
-        className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:transition-none"
+        className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover/card:opacity-100 motion-reduce:transition-none"
         style={{
           backgroundImage:
             "radial-gradient(hsl(var(--primary) / 0.2) 1.25px, transparent 1.25px), radial-gradient(hsl(var(--secondary) / 0.16) 1px, transparent 1px)",
@@ -264,7 +264,7 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
             return (
               <span
                 key={techItem}
-                className={`${mono.className} inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-muted/75 px-2.5 py-1 text-[11px] font-medium text-foreground/90 transition-colors duration-200 group-hover:border-primary/35`}
+                className={`${mono.className} inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-muted/75 px-2.5 py-1 text-[11px] font-medium text-foreground/90 transition-colors duration-200 group-hover/card:border-primary/35`}
               >
                 {Icon && (
                   <Icon

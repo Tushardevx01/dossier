@@ -95,7 +95,14 @@ describe("ViewModeToggle & Home Sections", () => {
       value: startViewTransition,
     });
 
-    render(<ViewModeToggle storageKey="projects-view" defaultMode="grid" />);
+    const onChange = vi.fn();
+    render(
+      <ViewModeToggle
+        storageKey="projects-view"
+        defaultMode="grid"
+        onChange={onChange}
+      />,
+    );
     const gridBtn = screen.getByRole("button", { name: /grid view/i });
     const listBtn = screen.getByRole("button", { name: /list view/i });
 
@@ -108,6 +115,8 @@ describe("ViewModeToggle & Home Sections", () => {
 
     fireEvent.click(listBtn);
     expect(startViewTransition).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith("list");
     expect(localStorage.getItem("projects-view")).toBe("list");
     expect(listBtn).toHaveAttribute("aria-pressed", "true");
     expect(gridBtn).toHaveAttribute("aria-pressed", "false");
@@ -135,6 +144,7 @@ describe("ViewModeToggle & Home Sections", () => {
 
     const listBtn = screen.getByRole("button", { name: /list view/i });
     expect(() => fireEvent.click(listBtn)).not.toThrow();
+    expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith("list");
     expect(listBtn).toHaveAttribute("aria-pressed", "true");
   });
@@ -146,9 +156,17 @@ describe("ViewModeToggle & Home Sections", () => {
     expect(container.querySelector(".bg-black")).toBeNull();
     expect(container.querySelector('[class*="bg-[#0c0c0c]"]')).toBeNull();
     expect(container.querySelector('[class*="text-white"]')).toBeNull();
-    expect(
-      container.querySelector('[data-testid="project-halftone-sheen"]'),
-    ).toBeInTheDocument();
+
+    const cardArticle = container.querySelector("article");
+    expect(cardArticle).toHaveClass("group/card");
+    expect(cardArticle).not.toHaveClass("group");
+
+    const halftoneSheen = container.querySelector(
+      '[data-testid="project-halftone-sheen"]',
+    );
+    expect(halftoneSheen).toBeInTheDocument();
+    expect(halftoneSheen).toHaveClass("group-hover/card:opacity-100");
+    expect(cardArticle?.querySelector("span.group")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /list view/i }));
     const list = container.querySelector("ul.hover-dim-list");
