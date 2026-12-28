@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { FaGithub } from "react-icons/fa6";
-import { mono, nasalization } from "@/config/fonts";
-import { Project } from "@/features/case-studies/types/project";
+
 import {
-  getTechIcon,
   getTechColor,
+  getTechIcon,
 } from "@/components/technology/ProjectTechBadge";
+import { AnimatedGlyph } from "@/components/ui/AnimatedGlyph";
+import { GooeyTooltip } from "@/components/ui/GooeyTooltip";
+import { mono, nasalization } from "@/config/fonts";
+import type { Project } from "@/features/case-studies/types/project";
 
 interface ProjectCardProps {
   project: Project;
@@ -28,45 +31,49 @@ function getStatusConfig(status?: string, liveUrl?: string): StatusConfig {
 
   if (norm === "LIVE" || norm === "ACTIVE" || norm === "PRODUCTION") {
     return {
-      label: "LIVE",
+      label: norm === "PRODUCTION" ? "PRODUCTION" : "LIVE",
       dotClass: "bg-emerald-500",
       ping: true,
-      textClass: "text-emerald-400",
-      containerClass: "border-emerald-500/20 bg-emerald-500/5",
+      textClass: "text-emerald-700 dark:text-emerald-300",
+      containerClass:
+        "border-emerald-600/30 bg-emerald-500/10 dark:border-emerald-500/25",
     };
   }
 
   if (
     norm === "IN DEVELOPMENT" ||
+    norm === "ACTIVE DEVELOPMENT" ||
     norm === "DEVELOPMENT" ||
     norm === "IN DEV"
   ) {
     return {
-      label: "IN DEVELOPMENT",
-      dotClass: "bg-amber-400",
+      label: norm === "ACTIVE DEVELOPMENT" ? "ACTIVE DEV" : "IN DEVELOPMENT",
+      dotClass: "bg-amber-500",
       ping: true,
-      textClass: "text-amber-400",
-      containerClass: "border-amber-500/20 bg-amber-500/5",
+      textClass: "text-amber-800 dark:text-amber-300",
+      containerClass:
+        "border-amber-600/30 bg-amber-500/10 dark:border-amber-500/25",
     };
   }
 
   if (norm === "ARCHIVED") {
     return {
       label: "ARCHIVED",
-      dotClass: "bg-neutral-600",
+      dotClass: "bg-muted-foreground",
       ping: false,
-      textClass: "text-neutral-500",
-      containerClass: "border-neutral-800 bg-neutral-900/50",
+      textClass: "text-muted-foreground",
+      containerClass: "border-border bg-muted/70",
     };
   }
 
   if (norm === "EXPERIMENTAL") {
     return {
       label: "EXPERIMENTAL",
-      dotClass: "bg-cyan-400",
+      dotClass: "bg-cyan-500",
       ping: true,
-      textClass: "text-cyan-400",
-      containerClass: "border-cyan-500/20 bg-cyan-500/5",
+      textClass: "text-cyan-800 dark:text-cyan-300",
+      containerClass:
+        "border-cyan-600/30 bg-cyan-500/10 dark:border-cyan-500/25",
     };
   }
 
@@ -76,25 +83,26 @@ function getStatusConfig(status?: string, liveUrl?: string): StatusConfig {
         label: "LIVE",
         dotClass: "bg-emerald-500",
         ping: true,
-        textClass: "text-emerald-400",
-        containerClass: "border-emerald-500/20 bg-emerald-500/5",
+        textClass: "text-emerald-700 dark:text-emerald-300",
+        containerClass:
+          "border-emerald-600/30 bg-emerald-500/10 dark:border-emerald-500/25",
       };
     }
     return {
       label: "OPEN SOURCE",
-      dotClass: "bg-neutral-400",
+      dotClass: "bg-secondary",
       ping: false,
-      textClass: "text-neutral-300",
-      containerClass: "border-neutral-800 bg-neutral-900/50",
+      textClass: "text-foreground/85",
+      containerClass: "border-border bg-muted/70",
     };
   }
 
   return {
     label: norm || "ACTIVE",
-    dotClass: "bg-neutral-400",
+    dotClass: "bg-secondary",
     ping: false,
-    textClass: "text-neutral-400",
-    containerClass: "border-neutral-800 bg-neutral-900/50",
+    textClass: "text-foreground/85",
+    containerClass: "border-border bg-muted/70",
   };
 }
 
@@ -147,11 +155,6 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
     hover: { x: shouldReduceMotion ? 0 : 2 },
   };
 
-  const arrowVariants: Variants = {
-    rest: { x: 0 },
-    hover: { x: shouldReduceMotion ? 0 : 4 },
-  };
-
   return (
     <motion.article
       initial="hidden"
@@ -159,40 +162,56 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
       whileHover={shouldReduceMotion ? undefined : "hover"}
       viewport={{ once: true, margin: "-40px" }}
       variants={cardVariants}
-      className="group relative rounded-xl border border-neutral-800/80 bg-[#0c0c0c] p-6 sm:p-7 md:p-8 transition-colors duration-300 hover:border-neutral-700/80 flex flex-col justify-between"
+      className="group relative flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 text-card-foreground shadow-sm transition-colors duration-300 hover:border-primary/45 hover:shadow-md sm:p-7 md:p-8"
       style={{
         transform: shouldReduceMotion ? "none" : undefined,
       }}
     >
-      {/* Subtle top ambient highlight on hover */}
+      {/* Spider-Verse Ben-Day halftone corner sheen revealed on hover */}
       <div
-        className="pointer-events-none absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.03),transparent_70%)]"
         aria-hidden="true"
+        data-testid="project-halftone-sheen"
+        className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:transition-none"
+        style={{
+          backgroundImage:
+            "radial-gradient(hsl(var(--primary) / 0.2) 1.25px, transparent 1.25px), radial-gradient(hsl(var(--secondary) / 0.16) 1px, transparent 1px)",
+          backgroundSize: "12px 12px",
+          backgroundPosition: "0 0, 6px 6px",
+          maskImage:
+            "radial-gradient(circle at 100% 0%, black 0%, rgba(0,0,0,0.48) 30%, transparent 64%)",
+          WebkitMaskImage:
+            "radial-gradient(circle at 100% 0%, black 0%, rgba(0,0,0,0.48) 30%, transparent 64%)",
+        }}
       />
 
       {/* Top Section */}
       <div className="relative z-10">
-        {/* Status badge */}
+        {/* Year / Category + Status badge */}
         <motion.div
           variants={childVariants}
-          className="flex items-center justify-end mb-4"
+          className="mb-4 flex flex-wrap items-center justify-between gap-2"
         >
-          {/* Status badge */}
-          <div
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${statusConfig.containerClass} shrink-0 transition-colors`}
+          <span
+            className={`${mono.className} text-[11px] uppercase tracking-wider text-muted-foreground`}
           >
-            <span className="relative flex h-2 w-2">
+            {project.year} • {project.category}
+          </span>
+
+          <div
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 transition-colors ${statusConfig.containerClass}`}
+          >
+            <span className="relative flex h-2 w-2" aria-hidden="true">
               {statusConfig.ping && (
                 <span
-                  className={`absolute inline-flex h-full w-full rounded-full ${statusConfig.dotClass} opacity-60 animate-ping [animation-duration:3s] motion-reduce:hidden`}
+                  className={`absolute inline-flex h-full w-full animate-ping rounded-full ${statusConfig.dotClass} opacity-60 [animation-duration:3s] motion-reduce:hidden`}
                 />
               )}
               <span
-                className={`relative inline-flex rounded-full h-2 w-2 ${statusConfig.dotClass}`}
+                className={`relative inline-flex h-2 w-2 rounded-full ${statusConfig.dotClass}`}
               />
             </span>
             <span
-              className={`${mono.className} text-[10px] font-semibold tracking-wider ${statusConfig.textClass} uppercase select-none`}
+              className={`${mono.className} select-none text-[10px] font-semibold uppercase tracking-wider ${statusConfig.textClass}`}
             >
               {statusConfig.label}
             </span>
@@ -202,7 +221,7 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
         {/* Project Name */}
         <motion.h3
           variants={childVariants}
-          className={`${nasalization.className} text-xl sm:text-2xl font-bold tracking-tight text-white mb-3`}
+          className={`${nasalization.className} mb-3 text-xl font-bold tracking-tight text-card-foreground sm:text-2xl`}
         >
           <motion.span
             variants={titleHoverVariants}
@@ -211,7 +230,10 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
           >
             <Link
               href={`/work/${project.slug}`}
-              className="hover:text-neutral-200 transition-colors focus-visible:outline-none focus-visible:underline decoration-neutral-500 underline-offset-4"
+              transitionTypes={["nav-forward"]}
+              data-cursor="link"
+              data-sound="tap"
+              className="rounded-sm transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
             >
               {project.name}
             </Link>
@@ -221,7 +243,7 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
         {/* Description */}
         <motion.p
           variants={childVariants}
-          className="text-sm text-neutral-400 leading-relaxed line-clamp-3 mb-6 font-sans"
+          className="mb-6 line-clamp-3 font-sans text-sm leading-relaxed text-muted-foreground"
         >
           {project.description}
         </motion.p>
@@ -229,20 +251,25 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
         {/* Technology Tags */}
         <motion.div
           variants={childVariants}
-          className="flex flex-wrap gap-2 mb-8"
+          className="mb-8 flex flex-wrap gap-2"
         >
           {tags.map((techItem) => {
             const Icon = getTechIcon(techItem);
             const iconColor = getTechColor(techItem);
+            const safeIconColor =
+              iconColor.toUpperCase() === "#FFFFFF"
+                ? "currentColor"
+                : iconColor;
+
             return (
               <span
                 key={techItem}
-                className={`${mono.className} inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium text-neutral-300 bg-neutral-900/60 border border-neutral-800/80 transition-colors duration-200 group-hover:border-neutral-700/80`}
+                className={`${mono.className} inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-muted/75 px-2.5 py-1 text-[11px] font-medium text-foreground/90 transition-colors duration-200 group-hover:border-primary/35`}
               >
                 {Icon && (
                   <Icon
-                    className="w-3.5 h-3.5 shrink-0"
-                    style={{ color: iconColor }}
+                    className="h-3.5 w-3.5 shrink-0"
+                    style={{ color: safeIconColor }}
                     aria-hidden="true"
                   />
                 )}
@@ -256,50 +283,47 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
       {/* Bottom Section (Role and Footer Action Bar) */}
       <motion.div
         variants={childVariants}
-        className="relative z-10 space-y-4 mt-auto"
+        className="relative z-10 mt-auto space-y-4"
       >
         <p
-          className={`${mono.className} text-[10px] sm:text-[11px] uppercase tracking-wider text-neutral-500 font-medium`}
+          className={`${mono.className} text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-[11px]`}
         >
           {project.role}
         </p>
 
-        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 pt-1">
-          {/* Primary Action: Explore Case Study */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 sm:flex-nowrap">
           <Link
             href={`/work/${project.slug}`}
-            className={`${mono.className} group/cta inline-flex items-center gap-2 text-xs font-medium text-neutral-200 px-4 py-2.5 rounded-lg border border-neutral-800 bg-neutral-900/50 hover:bg-neutral-800/70 hover:border-neutral-600 hover:text-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-400`}
+            transitionTypes={["nav-forward"]}
+            data-cursor="link"
+            data-sound="tap"
+            className={`${mono.className} group/cta inline-flex items-center gap-2 rounded-lg border border-border/80 bg-muted/70 px-4 py-2.5 text-xs font-medium text-foreground transition-colors duration-200 hover:border-primary/55 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
           >
             <span>Explore Case Study</span>
-            <motion.span
-              variants={arrowVariants}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="inline-block text-neutral-400 group-hover/cta:text-white"
-              aria-hidden="true"
-            >
-              →
-            </motion.span>
+            <AnimatedGlyph
+              name="arrow"
+              className="h-3.5 w-3.5 text-primary transition-transform duration-200 group-hover/cta:translate-x-0.5 motion-reduce:transition-none"
+            />
           </Link>
 
-          {/* Secondary Action: GitHub Repository */}
           {hasGithubUrl && (
-            <div className="relative group/tooltip ml-auto sm:ml-0">
+            <GooeyTooltip
+              label="GitHub Repository"
+              side="top"
+              className="ml-auto sm:ml-0"
+            >
               <a
                 href={githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Open ${project.name} GitHub repository`}
-                className="w-10 h-10 rounded-lg border border-neutral-800/80 bg-neutral-900/40 hover:bg-neutral-800/70 hover:border-neutral-700 text-neutral-400 hover:text-white flex items-center justify-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-400"
+                data-cursor="external"
+                data-sound="tap"
+                className="flex h-10 w-10 items-center justify-center rounded-lg border border-border/80 bg-muted/60 text-muted-foreground transition-colors duration-200 hover:border-primary/55 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <FaGithub className="w-4 h-4 transition-transform duration-200 group-hover/tooltip:scale-110" />
+                <FaGithub aria-hidden="true" className="h-4 w-4" />
               </a>
-              <span
-                role="tooltip"
-                className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover/tooltip:opacity-100 transition-opacity duration-150 px-2 py-0.5 text-[10px] font-mono tracking-wider text-neutral-200 bg-neutral-900 border border-neutral-800 rounded shadow-md whitespace-nowrap z-20"
-              >
-                GitHub Repository
-              </span>
-            </div>
+            </GooeyTooltip>
           )}
         </div>
       </motion.div>

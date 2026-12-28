@@ -1,41 +1,36 @@
-"use client";
-
-import { useRef } from "react";
-import { experienceData } from "@/features/portfolio/data/experience";
+import { mono, nasalization } from "@/config/fonts";
 import { ExperienceCard } from "@/features/portfolio/components/ExperienceCard";
-import { nasalization } from "@/config/fonts";
+import { experienceData } from "@/features/portfolio/data/experience";
 
 export function Experience() {
-  const ref = useRef(null);
-
   return (
     <section
-      ref={ref}
       id="experience"
-      className="py-24 max-w-6xl mx-auto relative overflow-hidden scroll-mt-24"
+      className="relative mx-auto max-w-6xl scroll-mt-24 overflow-x-clip py-24"
     >
-      {/* Background decoration */}
-
       <div className="container mx-auto max-w-4xl px-4">
-        <div className="text-center mb-16">
+        <div className="mb-14 space-y-3 text-center">
+          <p className={`${mono.className} section-label text-primary`}>
+            {"// Career Timeline"}
+          </p>
           <h2
-            className={`${nasalization.className} text-4xl md:text-5xl font-bold text-primary`}
+            className={`${nasalization.className} text-4xl font-bold text-foreground md:text-5xl`}
           >
-            Engineering <span className="text-primary/85">Track Record.</span>
+            Engineering <span className="text-primary">Track Record.</span>
           </h2>
-          <p className="text-xs text-muted-foreground max-w-2xl mx-auto mt-4">
+          <p className="mx-auto max-w-2xl text-sm text-muted-foreground">
             Roles where I owned delivery from architecture to deployment.
           </p>
         </div>
 
         <div className="relative">
-          {/* Timeline line */}
+          {/* Continuous crimson/cobalt timeline spine */}
           <div
-            className="hidden sm:block absolute left-6 top-0 w-px bg-gradient-to-b from-primary/50 via-secondary/30 to-transparent"
-            style={{ height: `${experienceData.length * 300}px` }}
+            aria-hidden="true"
+            className="absolute top-6 bottom-6 left-2 hidden w-px bg-gradient-to-b from-primary/60 via-secondary/40 to-transparent sm:block"
           />
 
-          <div className="space-y-12">
+          <div className="space-y-10">
             {experienceData.map((exp, index) => (
               <ExperienceCard
                 key={`${exp.company}-${index}`}

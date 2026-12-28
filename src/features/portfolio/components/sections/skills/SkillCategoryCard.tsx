@@ -2,10 +2,10 @@
 
 import { motion } from "motion/react";
 
-import { mono } from "@/config/fonts";
-import { resolveTechStackItem } from "@/lib/technology/tech";
 import { TechBadge } from "@/components/technology/TechBadge";
+import { mono } from "@/config/fonts";
 import type { Skill } from "@/features/portfolio/data/skillsTiers";
+import { resolveTechStackItem } from "@/lib/technology/tech";
 import type { TechBadgeSize } from "@/types/tech";
 
 interface SkillCategoryCardProps {
@@ -27,13 +27,16 @@ export const SkillCategoryCard = ({
       whileInView={{ opacity: 1 }}
       transition={{ delay: categoryDelay }}
       viewport={{ once: true, margin: "-50px" }}
-      className="panel-shell space-y-3 p-4 sm:p-5"
+      className="space-y-3 rounded-2xl border border-border/80 bg-card/85 p-4 shadow-sm backdrop-blur-md transition-colors duration-200 hover:border-primary/40 sm:p-5"
     >
       <p
-        className={`${mono.className} text-xs font-semibold uppercase tracking-wider`}
-        style={{ color: "hsl(var(--primary) / 0.6)" }}
+        className={`${mono.className} inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-card-foreground`}
       >
-        {title}
+        <span
+          aria-hidden="true"
+          className="h-1.5 w-1.5 rounded-full bg-primary"
+        />
+        <span>{title}</span>
       </p>
       <div className="flex flex-wrap gap-2.5">
         {skills.map((skill, idx) => (

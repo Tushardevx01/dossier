@@ -1,3 +1,6 @@
+"use client";
+
+import { useId } from "react";
 import { BsSend, BsSendCheck } from "react-icons/bs";
 
 import { Card } from "@/components/ui/card";
@@ -6,20 +9,22 @@ import { useContactForm } from "@/features/contact/hooks/useContactForm";
 export const ContactFormCard = () => {
   const { formValues, isSending, isSent, handleChange, handleSubmit } =
     useContactForm();
+  const baseId = useId();
+  const nameId = `${baseId}-name`;
+  const emailId = `${baseId}-email`;
+  const reasonId = `${baseId}-reason`;
+  const messageId = `${baseId}-message`;
+
+  const fieldClassName =
+    "w-full rounded-xl border border-border bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/75 transition-colors duration-200 hover:border-primary/45 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div className="h-full">
-      <Card
-        className="relative overflow-hidden border transition-all duration-300 h-full flex flex-col"
-        style={{
-          background: "hsl(var(--glass-bg) / 0.5)",
-          borderColor: "hsl(var(--glass-border))",
-        }}
-      >
-        <div className="relative z-10 p-5 sm:p-8 md:p-10 flex flex-col flex-grow">
+      <Card className="relative flex h-full flex-col overflow-hidden border-border/80 bg-card/85 py-0 text-card-foreground shadow-sm backdrop-blur-md transition-colors duration-300">
+        <div className="relative z-10 flex flex-grow flex-col p-5 sm:p-8 md:p-10">
           <form
             onSubmit={handleSubmit}
-            className="space-y-6 flex flex-col flex-grow"
+            className="flex flex-grow flex-col space-y-6"
           >
             <input
               type="text"
@@ -32,88 +37,104 @@ export const ContactFormCard = () => {
               aria-hidden="true"
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs uppercase tracking-wider text-white/50 mb-2">
+                <label
+                  htmlFor={nameId}
+                  className="mb-2 block font-mono text-xs uppercase tracking-wider text-muted-foreground"
+                >
                   Name
                 </label>
                 <input
+                  id={nameId}
                   required
                   type="text"
                   placeholder="Your name"
                   name="senderName"
                   onChange={handleChange}
                   value={formValues.senderName}
-                  className="w-full px-4 py-3 text-sm rounded-xl border border-white/10 bg-white/5 transition-all duration-200 outline-none focus:border-white/30 focus:bg-white/[0.08] hover:border-white/20 placeholder:text-white/30"
-                  style={{
-                    color: "hsl(var(--foreground))",
-                  }}
+                  className={fieldClassName}
                 />
               </div>
 
               <div>
-                <label className="block text-xs uppercase tracking-wider text-white/50 mb-2">
+                <label
+                  htmlFor={emailId}
+                  className="mb-2 block font-mono text-xs uppercase tracking-wider text-muted-foreground"
+                >
                   Email
                 </label>
                 <input
+                  id={emailId}
                   required
                   type="email"
                   placeholder="your@email.com"
                   name="senderEmail"
                   onChange={handleChange}
                   value={formValues.senderEmail}
-                  className="w-full px-4 py-3 text-sm rounded-xl border border-white/10 bg-white/5 transition-all duration-200 outline-none focus:border-white/30 focus:bg-white/[0.08] hover:border-white/20 placeholder:text-white/30"
-                  style={{
-                    color: "hsl(var(--foreground))",
-                  }}
+                  className={fieldClassName}
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs uppercase tracking-wider text-white/50 mb-2">
+              <label
+                htmlFor={reasonId}
+                className="mb-2 block font-mono text-xs uppercase tracking-wider text-muted-foreground"
+              >
                 Type of Inquiry
               </label>
               <select
+                id={reasonId}
                 required
                 name="reasonToContact"
                 onChange={handleChange}
                 value={formValues.reasonToContact}
-                className="w-full px-4 py-3 text-sm rounded-xl border border-white/10 bg-white/5 transition-all duration-200 outline-none focus:border-white/30 focus:bg-white/[0.08] hover:border-white/20"
-                style={{
-                  color: "hsl(var(--foreground))",
-                }}
+                className={fieldClassName}
               >
-                <option className="text-black" value="Collaboration">
+                <option
+                  className="bg-popover text-popover-foreground"
+                  value="Collaboration"
+                >
                   Collaboration
                 </option>
-                <option className="text-black" value="Project Discussion">
+                <option
+                  className="bg-popover text-popover-foreground"
+                  value="Project Discussion"
+                >
                   Project Discussion
                 </option>
-                <option className="text-black" value="Hiring Opportunity">
+                <option
+                  className="bg-popover text-popover-foreground"
+                  value="Hiring Opportunity"
+                >
                   Hiring Opportunity
                 </option>
-                <option className="text-black" value="Technical Conversation">
+                <option
+                  className="bg-popover text-popover-foreground"
+                  value="Technical Conversation"
+                >
                   Technical Conversation
                 </option>
               </select>
             </div>
 
-            <div className="flex-grow flex flex-col">
-              <label className="block text-xs uppercase tracking-wider text-white/50 mb-2">
+            <div className="flex flex-grow flex-col">
+              <label
+                htmlFor={messageId}
+                className="mb-2 block font-mono text-xs uppercase tracking-wider text-muted-foreground"
+              >
                 Message
               </label>
               <textarea
+                id={messageId}
                 placeholder="Share your thoughts, project ideas, or how we might work together."
                 rows={5}
                 name="senderMsg"
                 onChange={handleChange}
                 value={formValues.senderMsg}
                 required
-                className="w-full px-4 py-3 text-sm rounded-xl border border-white/10 bg-white/5 transition-all duration-200 outline-none focus:border-white/30 focus:bg-white/[0.08] hover:border-white/20 resize-none placeholder:text-white/30 flex-grow"
-                style={{
-                  color: "hsl(var(--foreground))",
-                }}
+                className={`${fieldClassName} flex-grow resize-none`}
               />
             </div>
 
@@ -121,23 +142,26 @@ export const ContactFormCard = () => {
               <button
                 type="submit"
                 disabled={isSending}
-                className="w-full btn-primary px-6 py-3 rounded-xl font-medium text-base flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                data-cursor="button"
+                data-sound="tap"
+                className="btn-primary flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-medium text-primary-foreground transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSending ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <div
+                      aria-hidden="true"
+                      className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                    />
                     <span>Sending...</span>
                   </>
                 ) : isSent ? (
                   <>
-                    <div>
-                      <BsSendCheck className="w-4 h-4" />
-                    </div>
+                    <BsSendCheck aria-hidden="true" className="h-4 w-4" />
                     <span>Sent! Thanks for reaching out.</span>
                   </>
                 ) : (
                   <>
-                    <BsSend className="w-4 h-4" />
+                    <BsSend aria-hidden="true" className="h-4 w-4" />
                     <span>Start a Conversation</span>
                   </>
                 )}

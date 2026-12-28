@@ -3,13 +3,13 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
-import { nasalization } from "@/config/fonts";
+import { mono, nasalization } from "@/config/fonts";
+import { SkillTierBlock } from "@/features/portfolio/components/sections/skills/SkillTierBlock";
 import {
   additionalStack,
   primaryStack,
   supportingStack,
 } from "@/features/portfolio/data/skillsTiers";
-import { SkillTierBlock } from "@/features/portfolio/components/sections/skills/SkillTierBlock";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 
 export const Skills = () => {
@@ -24,26 +24,24 @@ export const Skills = () => {
     <section
       id="tech"
       ref={ref}
-      className="py-24 relative overflow-hidden control-grid scroll-mt-24"
+      className="relative scroll-mt-24 overflow-x-clip py-24"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
           className="mb-16 space-y-2"
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.6 }}
         >
+          <p className={`${mono.className} section-label text-primary`}>
+            {"// Architecture Stack"}
+          </p>
           <h2
-            className={`${nasalization.className} text-4xl md:text-5xl lg:text-6xl font-bold`}
-            style={{ color: "hsl(var(--foreground))" }}
+            className={`${nasalization.className} text-4xl font-bold text-foreground md:text-5xl lg:text-6xl`}
           >
-            Technology{" "}
-            <span style={{ color: "hsl(var(--primary) / 0.85)" }}>Matrix.</span>
+            Technology <span className="text-primary">Matrix.</span>
           </h2>
-          <p
-            className="text-base text-muted-foreground max-w-2xl"
-            style={{ color: "hsl(var(--foreground) / 0.6)" }}
-          >
+          <p className="max-w-2xl text-base text-muted-foreground">
             Technologies grouped by architecture layer, with each tool tied to
             an operational use case.
           </p>
@@ -72,23 +70,19 @@ export const Skills = () => {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3 }}
           >
-            <motion.button
+            <button
+              type="button"
               onClick={() => setShowAdditional((prev) => !prev)}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              className="group inline-flex items-center gap-2 px-5 py-3 rounded-lg transition-all"
-              style={{
-                background: "hsl(240 25% 8% / 0.78)",
-                border: "1px solid hsl(var(--glass-border))",
-                color: "hsl(var(--foreground) / 0.8)",
-              }}
+              data-cursor="button"
+              data-sound={showAdditional ? "close" : "open"}
+              className="group inline-flex items-center gap-2 rounded-lg border border-border/80 bg-card/90 px-5 py-3 text-sm font-medium text-foreground shadow-sm backdrop-blur-md transition-colors duration-200 hover:border-primary/50 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-expanded={showAdditional}
               aria-controls="additional-tech-stack"
             >
-              <span className="text-sm font-medium">
+              <span>
                 {showAdditional ? "Hide" : "View"} Additional Technologies
               </span>
-              <motion.svg
+              <svg
                 width="16"
                 height="16"
                 viewBox="0 0 16 16"
@@ -97,24 +91,24 @@ export const Skills = () => {
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                animate={{ rotate: showAdditional ? 180 : 0 }}
-                transition={{ duration: 0.3 }}
+                className={`transition-transform duration-200 motion-reduce:transition-none ${
+                  showAdditional ? "rotate-180" : "rotate-0"
+                }`}
                 aria-hidden="true"
               >
-                <polyline points="6 10 8 12 10 10" />
-              </motion.svg>
-            </motion.button>
+                <polyline points="4 6 8 10 12 6" />
+              </svg>
+            </button>
 
             <AnimatePresence>
               {showAdditional && (
                 <motion.div
                   id="additional-tech-stack"
                   key="additional-stack"
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.4, ease: "easeInOut" }}
-                  className="overflow-hidden"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.25, ease: "easeOut" }}
                 >
                   <SkillTierBlock
                     label="Broader Experience"

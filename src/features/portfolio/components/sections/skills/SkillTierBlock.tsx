@@ -32,21 +32,17 @@ export const SkillTierBlock = ({
     >
       <div>
         <h3
-          className={`${nasalization.className} text-xl md:text-2xl font-semibold mb-2`}
-          style={{ color: "hsl(var(--foreground))" }}
+          className={`${nasalization.className} mb-2 text-xl font-semibold text-foreground md:text-2xl`}
         >
           {label}
         </h3>
-        <p
-          className="text-sm md:text-base"
-          style={{ color: "hsl(var(--foreground) / 0.65)" }}
-        >
+        <p className="text-sm text-muted-foreground md:text-base">
           {description}
         </p>
       </div>
 
       <motion.div
-        className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5"
+        className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-5"
         layout
       >
         {categories.map((category, idx) => (

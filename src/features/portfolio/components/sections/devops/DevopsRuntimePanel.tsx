@@ -20,10 +20,17 @@ export const DevopsRuntimePanel = ({ logs }: DevopsRuntimePanelProps) => {
   const logsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!logsRef.current) return;
-    logsRef.current.scrollTo({
-      top: logsRef.current.scrollHeight,
-      behavior: "smooth",
+    const container = logsRef.current;
+    if (!container || typeof container.scrollTo !== "function") return;
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    container.scrollTo({
+      top: container.scrollHeight,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
     });
   }, [logs]);
 
