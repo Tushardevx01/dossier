@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { Fragment, type CSSProperties, type JSX } from "react";
 

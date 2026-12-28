@@ -10,6 +10,7 @@ vi.mock("next/font/local", () => ({
 }));
 
 import { AvatarMorph } from "./AvatarMorph";
+import { AVATAR_FRAGMENT_SHADER } from "@/features/portfolio/gl/avatarShader";
 import { LinkPreview } from "@/components/ui/LinkPreview";
 import { Hero } from "./sections/Hero";
 import { About } from "./sections/About";
@@ -497,5 +498,20 @@ describe("AvatarMorph, LinkPreview, Hero & About", () => {
       "data-cursor",
       "link",
     );
+  });
+
+  it("avoids GLSL ES 3.00 undefined pow() negative bases and inverted smoothstep() bounds in AVATAR_FRAGMENT_SHADER", () => {
+    expect(AVATAR_FRAGMENT_SHADER).not.toMatch(/\bpow\s*\(/);
+    expect(AVATAR_FRAGMENT_SHADER).not.toContain("smoothstep(1.0, 0.92");
+    expect(AVATAR_FRAGMENT_SHADER).not.toContain(
+      "smoothstep(dotRadius + 0.07, dotRadius - 0.07",
+    );
+
+    const numericSmoothsteps = AVATAR_FRAGMENT_SHADER.matchAll(
+      /\bsmoothstep\s*\(\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*,/g,
+    );
+    for (const [, edge0, edge1] of numericSmoothsteps) {
+      expect(Number(edge0)).toBeLessThan(Number(edge1));
+    }
   });
 });

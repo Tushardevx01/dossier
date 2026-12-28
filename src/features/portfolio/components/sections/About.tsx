@@ -1,5 +1,3 @@
-"use client";
-
 import type { CSSProperties, JSX } from "react";
 
 import { AnimatedGlyph } from "@/components/ui/AnimatedGlyph";

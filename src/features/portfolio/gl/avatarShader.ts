@@ -67,9 +67,10 @@ void main() {
   float mask = (1.0 - smoothstep(edge - 0.09, edge + 0.09, wave)) * smoothstep(0.0, 0.04, u_morph);
   mask = mix(mask, 1.0, smoothstep(0.95, 1.0, u_morph));
 
-  float rim = exp(-pow((wave - edge) / 0.045, 2.0)) *
+  float rimDist = (wave - edge) / 0.045;
+  float rim = exp(-(rimDist * rimDist)) *
     smoothstep(0.0, 0.08, u_morph) *
-    smoothstep(1.0, 0.92, u_morph);
+    (1.0 - smoothstep(0.92, 1.0, u_morph));
 
   // Spider-Verse comic halftone + #ec1d43 crimson / #297ef5 cobalt chromatic split
   vec2 split = vec2(0.0085, 0.0025) * (0.75 + 0.25 * sin(u_time * 1.4));
@@ -88,7 +89,7 @@ void main() {
   mat2 rot45 = mat2(0.7071, -0.7071, 0.7071, 0.7071);
   vec2 dotCell = fract((rot45 * gl_FragCoord.xy) / 6.2) - 0.5;
   float dotRadius = mix(0.42, 0.10, lum);
-  float dotMask = smoothstep(dotRadius + 0.07, dotRadius - 0.07, length(dotCell));
+  float dotMask = 1.0 - smoothstep(dotRadius - 0.07, dotRadius + 0.07, length(dotCell));
 
   vec3 inkCol = mix(vec3(0.045, 0.048, 0.09), vec3(0.085, 0.088, 0.135), u_light);
   vec3 crimson = vec3(0.925, 0.114, 0.263); // #ec1d43
