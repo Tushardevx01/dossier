@@ -2,23 +2,17 @@
 
 import { useEffect, useState } from "react";
 
-interface Heading {
-  id: string;
-  text: string;
-  level: number;
-}
+import {
+  discoverSectionHeadings,
+  observeActiveSection,
+  scrollToSectionById,
+  type ReadingSectionItem,
+} from "@/components/layout/ReadingProgressMenu";
+import { cn } from "@/lib/utils";
 
 interface ArticleTocProps {
   containerSelector?: string;
   headingLevels?: number[];
-}
-
-function toHeadingId(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-");
 }
 
 const DEFAULT_HEADING_LEVELS = [2, 3];
@@ -27,60 +21,82 @@ export function ArticleToc({
   containerSelector = ".article-content",
   headingLevels = DEFAULT_HEADING_LEVELS,
 }: ArticleTocProps) {
-  const [headings, setHeadings] = useState<Heading[]>([]);
+  const [headings, setHeadings] = useState<ReadingSectionItem[]>([]);
+  const [activeId, setActiveId] = useState<string>("");
   const levelsKey = headingLevels.join(",");
 
   useEffect(() => {
-    const container = document.querySelector(containerSelector);
-    if (!container) return;
-
     const levels = levelsKey
-      ? levelsKey.split(",").map(Number)
+      ? levelsKey
+          .split(",")
+          .map(Number)
+          .filter((n) => Number.isFinite(n) && n >= 1 && n <= 6)
       : DEFAULT_HEADING_LEVELS;
-    const headingElements = Array.from(
-      container.querySelectorAll(levels.map((level) => `h${level}`).join(",")),
-    ).filter(
-      (el): el is HTMLHeadingElement => el instanceof HTMLHeadingElement,
-    );
 
-    const extracted: Heading[] = headingElements.map((el) => {
-      const id = el.id || toHeadingId(el.textContent || "");
-      if (!el.id) el.id = id;
-      return {
-        id,
-        text: el.textContent || "",
-        level: parseInt(el.tagName.substring(1)),
-      };
-    });
-
+    const extracted = discoverSectionHeadings(containerSelector, levels);
     setHeadings(extracted);
+    setActiveId((prev) =>
+      extracted.some((item) => item.id === prev)
+        ? prev
+        : (extracted[0]?.id ?? ""),
+    );
   }, [containerSelector, levelsKey]);
+
+  const headingIdsKey = headings.map((h) => h.id).join("|");
+
+  useEffect(() => {
+    if (!headingIdsKey) return;
+    const ids = headingIdsKey.split("|").filter(Boolean);
+    return observeActiveSection(ids, setActiveId);
+  }, [headingIdsKey]);
 
   if (headings.length === 0) return null;
 
+  const handleSelect = (id: string) => {
+    setActiveId(id);
+    scrollToSectionById(id, 96);
+  };
+
   return (
-    <aside className="hidden xl:block fixed right-8 2xl:right-16 top-32 w-56">
+    <aside className="hidden xl:block fixed right-8 2xl:right-16 top-32 w-56 z-20">
       <nav aria-label="Article navigation">
-        <div className="space-y-0.5">
-          <p className="text-xs uppercase tracking-widest font-semibold text-zinc-500 mb-4 px-3">
+        <div className="space-y-0.5 rounded-2xl border border-border/80 bg-card/80 p-3 shadow-sm backdrop-blur-md">
+          <p className="mb-3 px-2.5 font-mono text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
             On This Page
           </p>
 
-          <ul className="space-y-1">
-            {headings.map((heading) => (
-              <li key={heading.id}>
-                <div
-                  className="block px-3 py-2 rounded-lg text-sm pointer-events-none select-none text-zinc-400 border-l-2 border-transparent"
-                  style={{
-                    marginLeft: heading.level === 3 ? "1rem" : "0",
-                  }}
-                >
-                  {heading.text.length > 30
-                    ? heading.text.substring(0, 30) + "…"
-                    : heading.text}
-                </div>
-              </li>
-            ))}
+          <ul className="space-y-1 max-h-[calc(100vh-14rem)] overflow-y-auto scrollbar-thin">
+            {headings.map((heading) => {
+              const isActive = heading.id === activeId;
+              return (
+                <li key={heading.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleSelect(heading.id)}
+                    aria-current={isActive ? "location" : undefined}
+                    data-cursor="button"
+                    data-sound="tick"
+                    className={cn(
+                      "w-full text-left block px-2.5 py-1.5 rounded-lg text-xs transition-colors duration-150 border-l-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      isActive
+                        ? "border-primary bg-primary/10 text-foreground font-medium"
+                        : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50",
+                    )}
+                    style={{
+                      marginLeft: heading.level === 3 ? "0.75rem" : "0",
+                      width:
+                        heading.level === 3 ? "calc(100% - 0.75rem)" : "100%",
+                    }}
+                  >
+                    <span className="line-clamp-2">
+                      {heading.title.length > 34
+                        ? `${heading.title.substring(0, 34)}…`
+                        : heading.title}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </nav>

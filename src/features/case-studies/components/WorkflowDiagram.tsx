@@ -13,19 +13,21 @@ export const WorkflowDiagram: React.FC<WorkflowDiagramProps> = ({
   return (
     <div className="space-y-4 w-full">
       {states && states.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 p-2.5 rounded-lg border border-neutral-800/60 bg-neutral-950/40 text-xs font-mono">
+        <div className="flex flex-wrap items-center gap-1.5 p-2.5 rounded-lg border border-border/80 bg-card/85 text-xs font-mono">
           <span
-            className={`${mono.className} text-[10px] text-neutral-500 uppercase tracking-wider font-semibold mr-1`}
+            className={`${mono.className} text-[10px] text-muted-foreground uppercase tracking-wider font-semibold mr-1`}
           >
             STATE MACHINE:
           </span>
           {states.map((st, idx) => (
             <React.Fragment key={idx}>
-              <span className="px-2 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-300 text-[11px]">
+              <span className="px-2 py-0.5 rounded bg-muted/80 border border-border/80 text-foreground/90 text-[11px]">
                 {st}
               </span>
               {idx < states.length - 1 && (
-                <span className="text-emerald-400 font-bold px-0.5">→</span>
+                <span className="text-emerald-700 dark:text-emerald-400 font-bold px-0.5">
+                  →
+                </span>
               )}
             </React.Fragment>
           ))}

@@ -103,6 +103,7 @@ export default async function CredentialDetailPage({ params }: PageProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor="external"
+                data-sound="tap"
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-mono tracking-wider uppercase text-foreground/85 hover:text-foreground bg-card/80 hover:bg-muted border border-border hover:border-primary/50 transition-colors"
               >
                 <span>View Credential</span>
@@ -114,14 +115,14 @@ export default async function CredentialDetailPage({ params }: PageProps) {
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-mono tracking-wider uppercase ${
                 isVerified
-                  ? "text-emerald-600 dark:text-emerald-400/90 bg-emerald-500/10 dark:bg-emerald-950/30 border border-emerald-500/30 dark:border-emerald-900/40"
+                  ? "text-emerald-800 dark:text-emerald-300 bg-emerald-500/10 dark:bg-emerald-950/40 border border-emerald-600/35 dark:border-emerald-800/60"
                   : "text-muted-foreground bg-card/70 border border-border"
               }`}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
                   isVerified
-                    ? "bg-emerald-500 dark:bg-emerald-400"
+                    ? "bg-emerald-600 dark:bg-emerald-400"
                     : "bg-muted-foreground"
                 }`}
               />
@@ -166,7 +167,7 @@ export default async function CredentialDetailPage({ params }: PageProps) {
         {cred.description ? (
           <article className="article-content">
             <div
-              className="prose dark:prose-invert max-w-none text-foreground/85"
+              className="max-w-none text-foreground/85"
               dangerouslySetInnerHTML={{
                 __html: renderMarkdownToHtml(cred.description),
               }}

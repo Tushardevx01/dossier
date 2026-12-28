@@ -13,12 +13,13 @@ const variantStyles: Record<
   NonNullable<TechnicalLabelProps["variant"]>,
   string
 > = {
-  default: "bg-neutral-900/90 text-neutral-300 border-neutral-800",
+  default: "border-border/80 bg-muted/75 text-foreground/90",
   emerald:
-    "bg-emerald-950/40 text-emerald-400 border-emerald-800/50 shadow-[0_0_12px_rgba(16,185,129,0.1)]",
-  amber: "bg-amber-950/40 text-amber-300 border-amber-800/50",
-  rose: "bg-rose-950/40 text-rose-300 border-rose-800/50",
-  muted: "bg-neutral-950 text-neutral-500 border-neutral-900",
+    "border-emerald-600/35 bg-emerald-500/10 text-emerald-800 dark:border-emerald-800/50 dark:bg-emerald-950/40 dark:text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.08)]",
+  amber:
+    "border-amber-600/35 bg-amber-500/10 text-amber-800 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-300",
+  rose: "border-rose-600/35 bg-rose-500/10 text-rose-800 dark:border-rose-800/50 dark:bg-rose-950/40 dark:text-rose-300",
+  muted: "border-border/60 bg-muted/50 text-muted-foreground",
 };
 
 const sizeStyles: Record<NonNullable<TechnicalLabelProps["size"]>, string> = {

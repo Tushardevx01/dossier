@@ -23,7 +23,7 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h2
-            className={`${nasalization.className} text-2xl sm:text-3xl lg:text-4xl font-bold text-white uppercase tracking-tight`}
+            className={`${nasalization.className} text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground uppercase tracking-tight`}
           >
             {title}
           </h2>
@@ -36,7 +36,7 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
       </div>
 
       {subtitle && (
-        <p className="text-sm sm:text-base text-neutral-400 font-sans max-w-[760px] leading-relaxed">
+        <p className="text-sm sm:text-base text-muted-foreground font-sans max-w-[760px] leading-relaxed">
           {subtitle}
         </p>
       )}

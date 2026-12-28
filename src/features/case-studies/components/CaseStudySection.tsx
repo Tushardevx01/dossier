@@ -39,7 +39,7 @@ export const CaseStudySection: React.FC<CaseStudySectionProps> = ({
 
       {/* Intro Narrative (Reading Column: max 760px) */}
       {intro && (
-        <div className="max-w-[760px] text-sm sm:text-base text-neutral-300 font-sans leading-relaxed space-y-4">
+        <div className="max-w-[760px] text-sm sm:text-base text-foreground/85 font-sans leading-relaxed space-y-4">
           {typeof intro === "string" ? <p>{intro}</p> : intro}
         </div>
       )}

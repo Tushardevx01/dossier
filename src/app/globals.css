@@ -964,6 +964,57 @@ canvas {
     border-color: rgba(255, 255, 255, 0.1);
   }
 
+  /* Keep pre/code blocks in detail prose dark obsidian even with Prism tomorrow CSS */
+  html .article-content pre,
+  html .article-content pre[class*="language-"],
+  html .case-study-content pre,
+  html pre.surface-terminal,
+  html pre.surface-terminal[class*="language-"] {
+    background-color: #0b0d12;
+    color: #e6ebf5;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.75rem;
+  }
+
+  html .article-content pre code,
+  html .article-content pre[class*="language-"] code,
+  html .case-study-content pre code,
+  html pre.surface-terminal code {
+    background: transparent;
+  }
+
+  html .article-content :not(pre) > code,
+  html .article-content :not(pre) > code[class*="language-"],
+  html .case-study-content :not(pre) > code {
+    background-color: hsl(var(--muted));
+    color: hsl(var(--foreground));
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.375rem;
+    padding: 0.125rem 0.375rem;
+  }
+
+  html:not(.dark)
+    :is(.article-content, .case-study-content)
+    :is(
+      .text-white,
+      .text-zinc-100,
+      .text-zinc-200,
+      .text-zinc-300,
+      .text-neutral-100,
+      .text-neutral-200,
+      .text-neutral-300
+    ):not(.surface-terminal):not(.surface-terminal *):not(pre):not(pre *) {
+    color: hsl(var(--foreground) / 0.9);
+  }
+
+  html:not(.dark)
+    :is(.article-content, .case-study-content)
+    :is(.text-zinc-400, .text-neutral-400):not(.surface-terminal):not(
+      .surface-terminal *
+    ):not(pre):not(pre *) {
+    color: hsl(var(--muted-foreground));
+  }
+
   /* Outline CTA button for hero */
   .btn-outline-hero {
     display: inline-flex;

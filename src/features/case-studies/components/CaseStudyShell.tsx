@@ -1,11 +1,18 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+
+import {
+  ReadingProgressMenu,
+  observeActiveSection,
+  scrollToSectionById,
+} from "@/components/layout/ReadingProgressMenu";
 import { CaseStudyIndex, type NavSection } from "./CaseStudyIndex";
 
 export interface CaseStudyShellProps {
   sections: NavSection[];
   readTime: number;
+  title?: string;
   header: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
@@ -14,6 +21,7 @@ export interface CaseStudyShellProps {
 export const CaseStudyShell: React.FC<CaseStudyShellProps> = ({
   sections,
   readTime,
+  title,
   header,
   children,
   footer,
@@ -22,63 +30,38 @@ export const CaseStudyShell: React.FC<CaseStudyShellProps> = ({
     sections[0]?.id || "",
   );
 
-  // Set up scroll-spy observer
+  const sectionIdsKey = useMemo(
+    () => sections.map((s) => s.id).join("|"),
+    [sections],
+  );
+
   useEffect(() => {
-    if (sections.length === 0) return;
-
-    const sectionElements = sections
-      .map((s) => document.getElementById(s.id))
-      .filter((el): el is HTMLElement => el !== null);
-
-    if (sectionElements.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleEntries = entries.filter((e) => e.isIntersecting);
-        if (visibleEntries.length > 0) {
-          visibleEntries.sort(
-            (a, b) =>
-              Math.abs(a.boundingClientRect.top) -
-              Math.abs(b.boundingClientRect.top),
-          );
-          setActiveSection(visibleEntries[0].target.id);
-        }
-      },
-      {
-        rootMargin: "-15% 0px -60% 0px",
-        threshold: [0, 0.2, 0.5],
-      },
-    );
-
-    sectionElements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [sections]);
+    if (!sectionIdsKey) return;
+    const ids = sectionIdsKey.split("|").filter(Boolean);
+    return observeActiveSection(ids, setActiveSection);
+  }, [sectionIdsKey]);
 
   const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const offset = 90;
-    const bodyRect = document.body.getBoundingClientRect().top;
-    const elementRect = el.getBoundingClientRect().top;
-    const offsetPosition = elementRect - bodyRect - offset;
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    window.scrollTo({
-      top: Math.max(0, offsetPosition),
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-    });
+    setActiveSection(id);
+    scrollToSectionById(id, 90);
   };
 
+  const readingItems = useMemo(
+    () =>
+      sections.map((sec) => ({
+        id: sec.id,
+        title: `${sec.number} · ${sec.label}`,
+      })),
+    [sections],
+  );
+
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12 sm:space-y-16">
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-20 sm:pb-24 space-y-12 sm:space-y-16">
       {/* Full-width Executive Header */}
       {header}
 
       <div className="flex flex-col lg:flex-row items-start gap-8 lg:gap-12 xl:gap-16 relative">
-        {/* Sticky Index Navigator */}
+        {/* Desktop Vertical Sticky Index Navigator */}
         <CaseStudyIndex
           sections={sections}
           activeSection={activeSection}
@@ -94,6 +77,13 @@ export const CaseStudyShell: React.FC<CaseStudyShellProps> = ({
           {footer}
         </main>
       </div>
+
+      <ReadingProgressMenu
+        items={readingItems}
+        activeId={activeSection}
+        onSelect={scrollTo}
+        title={title}
+      />
     </div>
   );
 };

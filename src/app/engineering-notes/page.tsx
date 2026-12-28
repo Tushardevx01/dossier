@@ -45,7 +45,10 @@ export default async function EngineeringNotesPage() {
       <JsonLd data={itemListSchema} />
       <NotesBackHandler />
       <main>
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-20 sm:pb-28">
+        <section className="max-w-4xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-10 sm:pb-12">
+          <p className="section-label text-primary mb-3">
+            {"// Technical Archive"}
+          </p>
           <h1
             className={`${nasalization.className} text-4xl sm:text-6xl lg:text-7xl font-semibold text-foreground mb-5 sm:mb-6 tracking-tight leading-tight`}
           >

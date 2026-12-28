@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LuCopy, LuCheck } from "react-icons/lu";
 
 interface CredentialIdCopyProps {
@@ -13,14 +13,23 @@ export function CredentialIdCopy({
   inline = false,
 }: CredentialIdCopyProps) {
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(credentialId);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (timerRef.current !== null) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback if clipboard API is restricted
       try {
         const textarea = document.createElement("textarea");
         textarea.value = credentialId;
@@ -31,7 +40,8 @@ export function CredentialIdCopy({
         document.execCommand("copy");
         document.body.removeChild(textarea);
         setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+        if (timerRef.current !== null) clearTimeout(timerRef.current);
+        timerRef.current = setTimeout(() => setCopied(false), 2000);
       } catch {
         // Silently handle error
       }
@@ -40,11 +50,11 @@ export function CredentialIdCopy({
 
   if (inline) {
     return (
-      <div className="inline-flex items-center gap-2 font-mono text-xs text-neutral-400 bg-neutral-900/60 border border-neutral-800/80 px-2.5 py-1 rounded-md">
-        <span className="text-neutral-500 uppercase tracking-wider text-[11px]">
+      <div className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground bg-muted/70 border border-border/80 px-2.5 py-1 rounded-md">
+        <span className="text-muted-foreground uppercase tracking-wider text-[11px]">
           Credential ID
         </span>
-        <span className="text-neutral-200 select-all font-medium">
+        <span className="text-foreground select-all font-medium">
           {credentialId}
         </span>
         <button
@@ -52,14 +62,16 @@ export function CredentialIdCopy({
           onClick={handleCopy}
           aria-label={copied ? "Copied" : "Copy Credential ID"}
           title={copied ? "Copied" : "Copy to clipboard"}
-          className="text-neutral-400 hover:text-white transition-colors focus:outline-none ml-0.5"
+          data-cursor="button"
+          data-sound="tap"
+          className="text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ml-0.5"
         >
           {copied ? (
-            <span className="text-[10px] text-emerald-400 tracking-wider font-semibold">
+            <span className="text-[10px] text-emerald-700 dark:text-emerald-400 tracking-wider font-semibold">
               COPIED
             </span>
           ) : (
-            <LuCopy className="w-3.5 h-3.5 opacity-70 hover:opacity-100" />
+            <LuCopy className="w-3.5 h-3.5 opacity-75 hover:opacity-100" />
           )}
         </button>
       </div>
@@ -68,17 +80,17 @@ export function CredentialIdCopy({
 
   return (
     <div>
-      <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-neutral-500 mb-1.5">
+      <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-muted-foreground mb-1.5">
         <span>CREDENTIAL ID</span>
         {copied && (
-          <span className="text-[10px] text-emerald-400 font-mono tracking-widest uppercase transition-opacity">
+          <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-mono tracking-widest uppercase transition-opacity">
             COPIED
           </span>
         )}
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="text-sm font-mono text-neutral-200 font-medium select-all truncate">
+        <span className="text-sm font-mono text-foreground font-medium select-all truncate">
           {credentialId}
         </span>
         <button
@@ -86,12 +98,14 @@ export function CredentialIdCopy({
           onClick={handleCopy}
           aria-label={copied ? "Copied" : "Copy Credential ID"}
           title={copied ? "Copied" : "Copy to clipboard"}
-          className="p-1 rounded text-neutral-500 hover:text-white hover:bg-neutral-900 transition-colors focus:outline-none"
+          data-cursor="button"
+          data-sound="tap"
+          className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {copied ? (
-            <LuCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <LuCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
           ) : (
-            <LuCopy className="w-3.5 h-3.5 opacity-70 hover:opacity-100 transition-opacity" />
+            <LuCopy className="w-3.5 h-3.5 opacity-75 hover:opacity-100 transition-opacity" />
           )}
         </button>
       </div>

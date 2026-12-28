@@ -12,6 +12,7 @@ import { TechnicalMatrix } from "./TechnicalMatrix";
 import { RelatedProjects } from "./RelatedProjects";
 import type {
   ParsedCaseStudy,
+  ParsedDiagram,
   ParsedSection,
   ParsedSupportingItem,
 } from "@/features/case-studies/lib/case-study-parser";
@@ -25,12 +26,9 @@ const SupportingItemsGrid: React.FC<{ items: ParsedSupportingItem[] }> = ({
   if (!items || items.length === 0) return null;
 
   return (
-    <div className="border-t border-neutral-800/80 pt-6">
+    <div className="border-t border-border/80 pt-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {items.map((item, i) => {
-          // Defensive normalization in case of unmigrated data or legacy payloads:
-          // If num is a long identifier (e.g. ScheduleAppointmentSchema, UserFormValidation),
-          // treat it as the primary title rather than a step number.
           const isNumCodeOrName =
             Boolean(item.num) &&
             item.num!.length > 6 &&
@@ -43,7 +41,6 @@ const SupportingItemsGrid: React.FC<{ items: ParsedSupportingItem[] }> = ({
               ? item.num
               : undefined;
 
-          // If title was actually a key list (when num was an identifier), promote it to tag
           const showTag =
             item.tag ||
             (isNumCodeOrName && item.title !== item.num
@@ -56,33 +53,33 @@ const SupportingItemsGrid: React.FC<{ items: ParsedSupportingItem[] }> = ({
           return (
             <div
               key={i}
-              className="p-4 rounded-lg bg-neutral-950/60 border border-neutral-800/80 flex flex-col justify-between gap-3 hover:bg-neutral-900/20 transition-colors overflow-hidden"
+              className="p-4 rounded-xl bg-card/85 border border-border/80 flex flex-col justify-between gap-3 hover:border-primary/45 transition-colors shadow-sm overflow-hidden"
             >
               <div className="space-y-2.5 min-w-0">
-                {/* Meta row if badge exists */}
                 {showBadge && (
                   <div className="flex items-center justify-between gap-2 flex-wrap min-w-0">
                     {showNum && (
-                      <span className="font-mono text-xs text-emerald-400 font-bold select-none shrink-0">
+                      <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400 font-bold select-none shrink-0">
                         {showNum}
                       </span>
                     )}
-                    <span className="text-[10px] font-mono text-neutral-400 bg-neutral-900/90 border border-neutral-800/80 px-2 py-0.5 rounded select-none">
+                    <span className="text-[10px] font-mono text-muted-foreground bg-muted/80 border border-border/80 px-2 py-0.5 rounded select-none">
                       {showBadge}
                     </span>
                   </div>
                 )}
 
-                {/* Primary Title */}
                 <div className="flex items-center gap-2 min-w-0">
                   {showNum && !showBadge && (
-                    <span className="font-mono text-xs text-emerald-400 font-bold select-none shrink-0">
+                    <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400 font-bold select-none shrink-0">
                       {showNum}
                     </span>
                   )}
                   <h4
                     className={`font-mono text-xs sm:text-sm font-bold tracking-wide break-words ${
-                      showNum && !showBadge ? "text-white" : "text-emerald-400"
+                      showNum && !showBadge
+                        ? "text-foreground"
+                        : "text-emerald-700 dark:text-emerald-400"
                     }`}
                   >
                     {showTitle}
@@ -90,19 +87,19 @@ const SupportingItemsGrid: React.FC<{ items: ParsedSupportingItem[] }> = ({
                 </div>
 
                 {item.desc && (
-                  <p className="text-xs text-neutral-400 font-sans leading-relaxed font-light break-words">
+                  <p className="text-xs text-muted-foreground font-sans leading-relaxed break-words">
                     {item.desc}
                   </p>
                 )}
               </div>
 
               {showTag && (
-                <div className="pt-2.5 border-t border-neutral-900/80 flex flex-col gap-1 text-xs font-mono min-w-0">
-                  <span className="text-neutral-500 uppercase tracking-wider text-[10px] select-none">
+                <div className="pt-2.5 border-t border-border/70 flex flex-col gap-1 text-xs font-mono min-w-0">
+                  <span className="text-muted-foreground uppercase tracking-wider text-[10px] select-none">
                     Keys:
                   </span>
                   <span
-                    className="text-neutral-300 font-mono text-[11px] leading-relaxed break-words"
+                    className="text-foreground/85 font-mono text-[11px] leading-relaxed break-words"
                     title={showTag}
                   >
                     {showTag}
@@ -116,6 +113,51 @@ const SupportingItemsGrid: React.FC<{ items: ParsedSupportingItem[] }> = ({
     </div>
   );
 };
+
+function renderNarrativeIntro(intro: string[], readingText: string[] = []) {
+  if (intro.length === 0 && readingText.length === 0) return null;
+  return (
+    <div className="max-w-[760px] text-sm sm:text-base text-foreground/85 font-sans leading-relaxed space-y-4">
+      {intro.map((p, i) => (
+        <p key={i}>{p}</p>
+      ))}
+      {readingText.map((p, i) => (
+        <p key={i} className="text-muted-foreground text-xs sm:text-sm">
+          {p}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function renderDiagramList(diagrams: ParsedDiagram[]) {
+  if (diagrams.length === 2) {
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {diagrams.map((diag, i) => (
+          <AsciiDiagram
+            key={diag.id || i}
+            title={diag.title}
+            badge={diag.badge}
+            caption={diag.caption}
+            ascii={diag.ascii}
+            rawHtml={diag.rawHtml}
+          />
+        ))}
+      </div>
+    );
+  }
+  return diagrams.map((diag, i) => (
+    <AsciiDiagram
+      key={diag.id || i}
+      title={diag.title}
+      badge={diag.badge}
+      caption={diag.caption}
+      ascii={diag.ascii}
+      rawHtml={diag.rawHtml}
+    />
+  ));
+}
 
 export interface CaseStudyRendererProps {
   parsed: ParsedCaseStudy;
@@ -146,7 +188,6 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
 }) => {
   const sections = parsed.sections;
 
-  // Build nav sections for CaseStudyIndex (memoized to keep references stable across renders)
   const navSections = React.useMemo(
     () =>
       sections.map((sec) => ({
@@ -158,13 +199,11 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
     [sections],
   );
 
-  // Render individual sections based on type and pattern
   const renderSectionContent = (sec: ParsedSection) => {
     switch (sec.sectionType) {
       case "problem": {
         return (
           <div className="space-y-8">
-            {/* Pattern A: Two-Column Layout (Problem Narrative Left, Key Constraints Right) */}
             <div
               className={
                 sec.constraints.length > 0
@@ -175,8 +214,8 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
               <div
                 className={
                   sec.constraints.length > 0
-                    ? "lg:col-span-6 space-y-4 text-sm sm:text-base text-neutral-300 font-sans leading-relaxed"
-                    : "max-w-[760px] space-y-4 text-sm sm:text-base text-neutral-300 font-sans leading-relaxed"
+                    ? "lg:col-span-6 space-y-4 text-sm sm:text-base text-foreground/85 font-sans leading-relaxed"
+                    : "max-w-[760px] space-y-4 text-sm sm:text-base text-foreground/85 font-sans leading-relaxed"
                 }
               >
                 {sec.intro.map((p, i) => (
@@ -185,7 +224,7 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
                 {sec.readingText.map((p, i) => (
                   <p
                     key={i}
-                    className="text-neutral-400 text-xs sm:text-sm font-light"
+                    className="text-muted-foreground text-xs sm:text-sm"
                   >
                     {p}
                   </p>
@@ -193,28 +232,28 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
               </div>
 
               {sec.constraints.length > 0 && (
-                <div className="lg:col-span-6 rounded-lg border border-neutral-800/80 bg-[#07070a] p-4 sm:p-5 space-y-3">
+                <div className="lg:col-span-6 rounded-xl border border-border/80 bg-card/85 p-4 sm:p-5 space-y-3 shadow-sm">
                   <div className="flex items-center justify-between pb-2">
                     <span
-                      className={`${mono.className} text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-semibold`}
+                      className={`${mono.className} text-[11px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-semibold`}
                     >
                       KEY CONSTRAINTS &amp; COORDINATION PROBLEMS
                     </span>
-                    <span className="text-[10px] font-mono text-neutral-500">
+                    <span className="text-[10px] font-mono text-muted-foreground">
                       {sec.constraints.length} VECTORS
                     </span>
                   </div>
 
-                  <ul className="space-y-2 text-xs font-mono text-neutral-300">
+                  <ul className="space-y-2 text-xs font-mono text-foreground/85">
                     {sec.constraints.map((c, i) => (
                       <li
                         key={i}
-                        className="flex items-start gap-2.5 py-1.5 border-b border-neutral-900/60 last:border-0"
+                        className="flex items-start gap-2.5 py-1.5 border-b border-border/60 last:border-0"
                       >
-                        <span className="text-emerald-400 font-bold shrink-0 select-none">
+                        <span className="text-emerald-700 dark:text-emerald-400 font-bold shrink-0 select-none">
                           ▸
                         </span>
-                        <span className="leading-snug text-neutral-300 font-sans text-xs">
+                        <span className="leading-snug text-foreground/85 font-sans text-xs">
                           {c}
                         </span>
                       </li>
@@ -224,7 +263,6 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
               )}
             </div>
 
-            {/* Primary Technical Diagram */}
             {sec.diagrams.map((diag, i) => (
               <AsciiDiagram
                 key={diag.id || i}
@@ -242,26 +280,19 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
       case "approach": {
         return (
           <div className="space-y-8">
-            <div className="max-w-[760px] text-sm sm:text-base text-neutral-300 font-sans leading-relaxed space-y-4">
+            <div className="max-w-[760px] text-sm sm:text-base text-foreground/85 font-sans leading-relaxed space-y-4">
               {sec.intro.map((p, i) => (
-                <p
-                  key={i}
-                  className="text-base sm:text-lg text-neutral-200 font-light"
-                >
+                <p key={i} className="text-base sm:text-lg text-foreground">
                   {p}
                 </p>
               ))}
               {sec.readingText.map((p, i) => (
-                <p
-                  key={i}
-                  className="text-neutral-400 text-xs sm:text-sm font-light"
-                >
+                <p key={i} className="text-muted-foreground text-xs sm:text-sm">
                   {p}
                 </p>
               ))}
             </div>
 
-            {/* Diagram */}
             {sec.diagrams.map((diag, i) => (
               <AsciiDiagram
                 key={diag.id || i}
@@ -273,9 +304,8 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
               />
             ))}
 
-            {/* Architecture / Subsystem Breakdown (editorial spec breakdown without boxed cards) */}
             {sec.supportingItems.length > 0 && (
-              <div className="border-t border-neutral-800/80 pt-6">
+              <div className="border-t border-border/80 pt-6">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                   {sec.supportingItems.map((item, i) => (
                     <div key={i} className="space-y-2 min-w-0">
@@ -283,15 +313,15 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
                         {item.num &&
                           item.num.toLowerCase() !==
                             item.title.toLowerCase() && (
-                            <span className="font-mono text-xs text-emerald-400 font-bold select-none shrink-0">
+                            <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400 font-bold select-none shrink-0">
                               {item.num}
                             </span>
                           )}
-                        <h4 className="font-mono text-xs font-bold text-white uppercase tracking-wider break-words min-w-0">
+                        <h4 className="font-mono text-xs font-bold text-foreground uppercase tracking-wider break-words min-w-0">
                           {item.title}
                         </h4>
                       </div>
-                      <p className="text-xs text-neutral-400 font-sans leading-relaxed font-light break-words">
+                      <p className="text-xs text-muted-foreground font-sans leading-relaxed break-words">
                         {item.desc}
                       </p>
                     </div>
@@ -306,21 +336,8 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
       case "architecture": {
         return (
           <div className="space-y-8">
-            <div className="max-w-[760px] text-sm sm:text-base text-neutral-300 font-sans leading-relaxed space-y-4">
-              {sec.intro.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-              {sec.readingText.map((p, i) => (
-                <p
-                  key={i}
-                  className="text-neutral-400 text-xs sm:text-sm font-light"
-                >
-                  {p}
-                </p>
-              ))}
-            </div>
+            {renderNarrativeIntro(sec.intro, sec.readingText)}
 
-            {/* Full-width Breakout Architecture Diagram */}
             {sec.diagrams.map((diag, i) => (
               <ArchitectureDiagram
                 key={diag.id || i}
@@ -333,7 +350,6 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
               />
             ))}
 
-            {/* Tables if any (e.g. API endpoints, routing specifications) */}
             {sec.tables.map((tbl, i) => (
               <TechnicalMatrix
                 key={i}
@@ -349,13 +365,8 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
       case "challenges": {
         return (
           <div className="space-y-8">
-            <div className="max-w-[760px] text-sm sm:text-base text-neutral-300 font-sans leading-relaxed space-y-4">
-              {sec.intro.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
+            {renderNarrativeIntro(sec.intro)}
 
-            {/* Compact Engineering Records Log */}
             <div className="space-y-6 pt-2">
               {sec.challenges.map((ch, i) => (
                 <ChallengeRecord
@@ -375,13 +386,8 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
       case "solutions": {
         return (
           <div className="space-y-8">
-            <div className="max-w-[760px] text-sm sm:text-base text-neutral-300 font-sans leading-relaxed space-y-4">
-              {sec.intro.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
+            {renderNarrativeIntro(sec.intro)}
 
-            {/* Engineering Challenge Solutions with Attached Diagrams */}
             <div className="space-y-10 pt-2">
               {sec.solutions.map((sol, i) => (
                 <ChallengeRecord
@@ -414,21 +420,8 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
       case "decisions": {
         return (
           <div className="space-y-8">
-            <div className="max-w-[760px] text-sm sm:text-base text-neutral-300 font-sans leading-relaxed space-y-4">
-              {sec.intro.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-              {sec.readingText.map((p, i) => (
-                <p
-                  key={i}
-                  className="text-neutral-400 text-xs sm:text-sm font-light"
-                >
-                  {p}
-                </p>
-              ))}
-            </div>
+            {renderNarrativeIntro(sec.intro, sec.readingText)}
 
-            {/* Technical Decisions Matrix / Records */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
               {sec.decisions.map((dec, i) => (
                 <DecisionRecord
@@ -455,13 +448,7 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
 
         return (
           <div className="space-y-8">
-            <div className="max-w-[760px] text-sm sm:text-base text-neutral-300 font-sans leading-relaxed space-y-4">
-              {sec.intro.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
-
-            {/* Strong Visual Emphasis MetricGrid */}
+            {renderNarrativeIntro(sec.intro)}
             <MetricGrid metrics={metrics} />
           </div>
         );
@@ -471,21 +458,8 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
       case "workflow": {
         return (
           <div className="space-y-8">
-            <div className="max-w-[760px] text-sm sm:text-base text-neutral-300 font-sans leading-relaxed space-y-4">
-              {sec.intro.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-              {sec.readingText.map((p, i) => (
-                <p
-                  key={i}
-                  className="text-neutral-400 text-xs sm:text-sm font-light"
-                >
-                  {p}
-                </p>
-              ))}
-            </div>
+            {renderNarrativeIntro(sec.intro, sec.readingText)}
 
-            {/* Pattern D: If 2 diagrams, render side-by-side on lg screens */}
             {sec.diagrams.length === 2 ? (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {sec.diagrams.map((diag, i) => (
@@ -512,7 +486,6 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
               ))
             )}
 
-            {/* Tables if any */}
             {sec.tables.map((tbl, i) => (
               <TechnicalMatrix
                 key={i}
@@ -522,7 +495,6 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
               />
             ))}
 
-            {/* Supporting Items / Specifications */}
             <SupportingItemsGrid items={sec.supportingItems} />
           </div>
         );
@@ -531,21 +503,8 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
       case "validation": {
         return (
           <div className="space-y-8">
-            <div className="max-w-[760px] text-sm sm:text-base text-neutral-300 font-sans leading-relaxed space-y-4">
-              {sec.intro.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-              {sec.readingText.map((p, i) => (
-                <p
-                  key={i}
-                  className="text-neutral-400 text-xs sm:text-sm font-light"
-                >
-                  {p}
-                </p>
-              ))}
-            </div>
+            {renderNarrativeIntro(sec.intro, sec.readingText)}
 
-            {/* Tables if any */}
             {sec.tables.map((tbl, i) => (
               <TechnicalMatrix
                 key={i}
@@ -555,19 +514,7 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
               />
             ))}
 
-            {/* Diagrams if any */}
-            {sec.diagrams.map((diag, i) => (
-              <AsciiDiagram
-                key={diag.id || i}
-                title={diag.title}
-                badge={diag.badge}
-                caption={diag.caption}
-                ascii={diag.ascii}
-                rawHtml={diag.rawHtml}
-              />
-            ))}
-
-            {/* Supporting Items / Specifications */}
+            {renderDiagramList(sec.diagrams)}
             <SupportingItemsGrid items={sec.supportingItems} />
           </div>
         );
@@ -576,33 +523,9 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
       case "security": {
         return (
           <div className="space-y-8">
-            <div className="max-w-[760px] text-sm sm:text-base text-neutral-300 font-sans leading-relaxed space-y-4">
-              {sec.intro.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-              {sec.readingText.map((p, i) => (
-                <p
-                  key={i}
-                  className="text-neutral-400 text-xs sm:text-sm font-light"
-                >
-                  {p}
-                </p>
-              ))}
-            </div>
+            {renderNarrativeIntro(sec.intro, sec.readingText)}
+            {renderDiagramList(sec.diagrams)}
 
-            {/* Diagrams if any */}
-            {sec.diagrams.map((diag, i) => (
-              <AsciiDiagram
-                key={diag.id || i}
-                title={diag.title}
-                badge={diag.badge}
-                caption={diag.caption}
-                ascii={diag.ascii}
-                rawHtml={diag.rawHtml}
-              />
-            ))}
-
-            {/* Tables if any */}
             {sec.tables.map((tbl, i) => (
               <TechnicalMatrix
                 key={i}
@@ -612,7 +535,6 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
               />
             ))}
 
-            {/* Supporting Items / Specifications */}
             <SupportingItemsGrid items={sec.supportingItems} />
           </div>
         );
@@ -622,36 +544,21 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
         return (
           <div className="space-y-8">
             {sec.quote && (
-              <div className="p-6 sm:p-8 rounded-lg border border-neutral-800/80 bg-[#07070a] space-y-3 max-w-[760px]">
+              <div className="p-6 sm:p-8 rounded-xl border border-border/80 bg-card/85 shadow-sm space-y-3 max-w-[760px]">
                 {sec.quote.role && (
-                  <div className="flex items-center gap-2 font-mono text-xs text-neutral-500 uppercase tracking-widest">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground uppercase tracking-widest">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
                     <span>{sec.quote.role}</span>
                   </div>
                 )}
-                <blockquote className="text-lg sm:text-2xl text-white font-sans font-light leading-snug tracking-tight">
+                <blockquote className="text-lg sm:text-2xl text-foreground font-sans font-light leading-snug tracking-tight">
                   {sec.quote.text}
                 </blockquote>
               </div>
             )}
 
-            {sec.intro.length > 0 && (
-              <div className="max-w-[760px] text-sm sm:text-base text-neutral-300 font-sans leading-relaxed space-y-4">
-                {sec.intro.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-                {sec.readingText.map((p, i) => (
-                  <p
-                    key={i}
-                    className="text-neutral-400 text-xs sm:text-sm font-light"
-                  >
-                    {p}
-                  </p>
-                ))}
-              </div>
-            )}
+            {renderNarrativeIntro(sec.intro, sec.readingText)}
 
-            {/* Tables if any */}
             {sec.tables.map((tbl, i) => (
               <TechnicalMatrix
                 key={i}
@@ -661,37 +568,9 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
               />
             ))}
 
-            {/* Diagrams if any */}
-            {sec.diagrams.length === 2 ? (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {sec.diagrams.map((diag, i) => (
-                  <AsciiDiagram
-                    key={diag.id || i}
-                    title={diag.title}
-                    badge={diag.badge}
-                    caption={diag.caption}
-                    ascii={diag.ascii}
-                    rawHtml={diag.rawHtml}
-                  />
-                ))}
-              </div>
-            ) : (
-              sec.diagrams.map((diag, i) => (
-                <AsciiDiagram
-                  key={diag.id || i}
-                  title={diag.title}
-                  badge={diag.badge}
-                  caption={diag.caption}
-                  ascii={diag.ascii}
-                  rawHtml={diag.rawHtml}
-                />
-              ))
-            )}
-
-            {/* Supporting items / specs if any */}
+            {renderDiagramList(sec.diagrams)}
             <SupportingItemsGrid items={sec.supportingItems} />
 
-            {/* If section has neither diagram nor tables nor supporting items, render cleaned raw content */}
             {sec.diagrams.length === 0 &&
               sec.tables.length === 0 &&
               sec.supportingItems.length === 0 &&
@@ -699,7 +578,7 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
               sec.decisions.length === 0 &&
               sec.rawContentHtml && (
                 <div
-                  className="case-study-content text-neutral-300 max-w-[760px] leading-relaxed text-sm sm:text-base space-y-4"
+                  className="case-study-content text-foreground/85 max-w-[760px] leading-relaxed text-sm sm:text-base space-y-4"
                   dangerouslySetInnerHTML={{
                     __html: sanitizeHtml(sec.rawContentHtml),
                   }}
@@ -715,6 +594,7 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
     <CaseStudyShell
       sections={navSections}
       readTime={meta.readTime}
+      title={meta.title}
       header={<CaseStudyHeader meta={meta} project={project} />}
       footer={<RelatedProjects nextCaseStudy={nextCaseStudy} />}
     >

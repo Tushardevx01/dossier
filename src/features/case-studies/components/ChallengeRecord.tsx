@@ -29,17 +29,17 @@ export const ChallengeRecord: React.FC<ChallengeRecordProps> = ({
 }) => {
   return (
     <article
-      className={`border-l-2 border-neutral-800 hover:border-emerald-500/60 pl-5 sm:pl-7 py-2 space-y-4 transition-colors ${className}`}
+      className={`border-l-2 border-border hover:border-primary/70 pl-5 sm:pl-7 py-2 space-y-4 transition-colors ${className}`}
     >
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-1">
         <div className="flex items-center gap-2.5">
           <span
-            className={`${mono.className} font-mono text-xs font-bold text-emerald-400 select-none`}
+            className={`${mono.className} font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400 select-none`}
           >
             {number} CHALLENGE
           </span>
-          <h3 className="text-base sm:text-lg font-bold text-white uppercase tracking-wide">
+          <h3 className="text-base sm:text-lg font-bold text-foreground uppercase tracking-wide">
             {title}
           </h3>
         </div>
@@ -51,16 +51,16 @@ export const ChallengeRecord: React.FC<ChallengeRecordProps> = ({
         )}
       </div>
 
-      {/* Structured Log Grid (replaces 4 nested cards) */}
+      {/* Structured Log Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-xs sm:text-sm">
         {problem && (
           <div className="space-y-1">
             <span
-              className={`${mono.className} font-mono text-[10px] uppercase tracking-wider text-rose-400 font-bold block select-none`}
+              className={`${mono.className} font-mono text-[10px] uppercase tracking-wider text-rose-700 dark:text-rose-400 font-bold block select-none`}
             >
               PROBLEM
             </span>
-            <p className="text-neutral-300 font-sans leading-relaxed">
+            <p className="text-foreground/85 font-sans leading-relaxed">
               {problem}
             </p>
           </div>
@@ -69,11 +69,11 @@ export const ChallengeRecord: React.FC<ChallengeRecordProps> = ({
         {impact && (
           <div className="space-y-1">
             <span
-              className={`${mono.className} font-mono text-[10px] uppercase tracking-wider text-amber-400 font-bold block select-none`}
+              className={`${mono.className} font-mono text-[10px] uppercase tracking-wider text-amber-800 dark:text-amber-400 font-bold block select-none`}
             >
               IMPACT
             </span>
-            <p className="text-neutral-300 font-sans leading-relaxed">
+            <p className="text-foreground/85 font-sans leading-relaxed">
               {impact}
             </p>
           </div>
@@ -82,11 +82,11 @@ export const ChallengeRecord: React.FC<ChallengeRecordProps> = ({
         {constraint && (
           <div className="space-y-1">
             <span
-              className={`${mono.className} font-mono text-[10px] uppercase tracking-wider text-amber-400 font-bold block select-none`}
+              className={`${mono.className} font-mono text-[10px] uppercase tracking-wider text-amber-800 dark:text-amber-400 font-bold block select-none`}
             >
               CONSTRAINT
             </span>
-            <p className="text-neutral-300 font-sans leading-relaxed">
+            <p className="text-foreground/85 font-sans leading-relaxed">
               {constraint}
             </p>
           </div>
@@ -95,11 +95,11 @@ export const ChallengeRecord: React.FC<ChallengeRecordProps> = ({
         {solution && (
           <div className="space-y-1">
             <span
-              className={`${mono.className} font-mono text-[10px] uppercase tracking-wider text-emerald-400 font-bold block select-none`}
+              className={`${mono.className} font-mono text-[10px] uppercase tracking-wider text-emerald-800 dark:text-emerald-400 font-bold block select-none`}
             >
               SOLUTION
             </span>
-            <p className="text-neutral-300 font-sans leading-relaxed">
+            <p className="text-foreground/85 font-sans leading-relaxed">
               {solution}
             </p>
           </div>
@@ -108,11 +108,11 @@ export const ChallengeRecord: React.FC<ChallengeRecordProps> = ({
         {result && (
           <div className="space-y-1">
             <span
-              className={`${mono.className} font-mono text-[10px] uppercase tracking-wider text-neutral-400 font-bold block select-none`}
+              className={`${mono.className} font-mono text-[10px] uppercase tracking-wider text-muted-foreground font-bold block select-none`}
             >
               RESULT
             </span>
-            <p className="text-neutral-200 font-sans leading-relaxed font-medium">
+            <p className="text-foreground font-sans leading-relaxed font-medium">
               {result}
             </p>
           </div>

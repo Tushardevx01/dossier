@@ -93,7 +93,7 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
   ]);
 
   return (
-    <div className="min-h-screen bg-black text-foreground relative font-sans">
+    <div className="min-h-screen bg-transparent text-foreground relative font-sans">
       <JsonLd data={projectSchema} />
       <JsonLd data={breadcrumbSchema} />
       <CaseStudyClient

@@ -9,9 +9,9 @@ const DynamicCardCertificatePreview = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="relative w-full aspect-[16/10] bg-neutral-900/60 overflow-hidden flex flex-col items-center justify-center p-4">
-        <div className="w-5 h-5 rounded-full border-2 border-neutral-700 border-t-neutral-400 animate-spin mb-2" />
-        <span className="text-[10px] font-mono text-neutral-500 uppercase tracking-wider">
+      <div className="relative w-full aspect-[16/10] bg-muted/60 overflow-hidden flex flex-col items-center justify-center p-4">
+        <div className="w-5 h-5 rounded-full border-2 border-border border-t-primary animate-spin mb-2" />
+        <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
           Loading Preview...
         </span>
       </div>

@@ -11,6 +11,7 @@ export interface LinkPreviewProps {
   subtitle?: string;
   meta?: string;
   external?: boolean;
+  transitionTypes?: string[];
   className?: string;
 }
 
@@ -25,6 +26,7 @@ export function LinkPreview({
   subtitle,
   meta,
   external = true,
+  transitionTypes,
   className,
 }: LinkPreviewProps): JSX.Element {
   const cardId = useId();
@@ -49,6 +51,7 @@ export function LinkPreview({
   ) : (
     <Link
       href={href}
+      transitionTypes={transitionTypes}
       aria-describedby={cardId}
       data-cursor="link"
       data-sound="tap"

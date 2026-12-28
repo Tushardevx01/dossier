@@ -33,6 +33,7 @@ export function CardCertificatePreview({
       }
     };
     update();
+    if (typeof ResizeObserver !== "function") return;
     const observer = new ResizeObserver(update);
     observer.observe(el);
     return () => observer.disconnect();
@@ -48,7 +49,7 @@ export function CardCertificatePreview({
 
   if (displayImage) {
     return (
-      <div className="relative w-full aspect-[16/10] bg-neutral-900 overflow-hidden">
+      <div className="relative w-full aspect-[16/10] bg-muted overflow-hidden">
         <img
           src={displayImage}
           alt={credential.title}
@@ -69,9 +70,9 @@ export function CardCertificatePreview({
           file={pdfUrl}
           onLoadError={() => setHasError(true)}
           loading={
-            <div className="w-full h-full min-h-[220px] bg-neutral-900/60 flex flex-col items-center justify-center p-4 text-center animate-pulse">
-              <div className="w-5 h-5 rounded-full border-2 border-neutral-600 border-t-neutral-300 animate-spin mb-2" />
-              <span className="text-[10px] font-mono text-neutral-400 uppercase tracking-wider">
+            <div className="w-full h-full min-h-[220px] bg-muted/60 flex flex-col items-center justify-center p-4 text-center animate-pulse">
+              <div className="w-5 h-5 rounded-full border-2 border-border border-t-primary animate-spin mb-2" />
+              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
                 Loading Certificate...
               </span>
             </div>

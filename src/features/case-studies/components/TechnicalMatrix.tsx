@@ -18,25 +18,25 @@ export const TechnicalMatrix: React.FC<TechnicalMatrixProps> = ({
 }) => {
   return (
     <div
-      className={`rounded-lg border border-neutral-800/80 bg-[#07070a] overflow-hidden ${className}`}
+      className={`surface-terminal rounded-lg border border-white/10 overflow-hidden shadow-lg ${className}`}
     >
       {title && (
-        <div className="px-4 py-2.5 bg-neutral-950 border-b border-neutral-800/80 flex items-center justify-between">
+        <div className="px-4 py-2.5 bg-black/40 border-b border-white/10 flex items-center justify-between">
           <span
-            className={`${mono.className} font-mono text-[11px] uppercase tracking-wider text-neutral-400 font-semibold`}
+            className={`${mono.className} font-mono text-[11px] uppercase tracking-wider text-slate-300 font-semibold`}
           >
             {title}
           </span>
-          <span className="font-mono text-[10px] text-neutral-500">
+          <span className="font-mono text-[10px] text-slate-400">
             {rows.length} ENTRIES
           </span>
         </div>
       )}
 
-      <div className="overflow-x-auto scrollbar-thin scrollbar-thumb-neutral-800 scrollbar-track-transparent">
+      <div className="overflow-x-auto scrollbar-thin scrollbar-thumb-white/15 scrollbar-track-transparent">
         <table className="w-full text-left border-collapse text-xs font-mono">
           <thead>
-            <tr className="border-b border-neutral-800 bg-neutral-950/60 text-neutral-400 text-[11px] uppercase tracking-wider">
+            <tr className="border-b border-white/10 bg-black/30 text-slate-300 text-[11px] uppercase tracking-wider">
               {headers.map((h, idx) => (
                 <th
                   key={idx}
@@ -47,16 +47,16 @@ export const TechnicalMatrix: React.FC<TechnicalMatrixProps> = ({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-900/80">
+          <tbody className="divide-y divide-white/10">
             {rows.map((row, rIdx) => (
               <tr
                 key={rIdx}
-                className="hover:bg-neutral-900/30 transition-colors"
+                className="hover:bg-white/[0.04] transition-colors"
               >
                 {row.map((cell, cIdx) => (
                   <td
                     key={cIdx}
-                    className="py-3 px-4 text-neutral-300 align-top first:pl-5 last:pr-5"
+                    className="py-3 px-4 text-slate-200 align-top first:pl-5 last:pr-5"
                   >
                     {cell}
                   </td>
@@ -68,7 +68,7 @@ export const TechnicalMatrix: React.FC<TechnicalMatrixProps> = ({
       </div>
 
       {caption && (
-        <div className="px-4 py-2 border-t border-neutral-900 bg-neutral-950/40 text-[11px] text-neutral-500">
+        <div className="px-4 py-2 border-t border-white/10 bg-black/35 text-[11px] text-slate-400">
           {caption}
         </div>
       )}

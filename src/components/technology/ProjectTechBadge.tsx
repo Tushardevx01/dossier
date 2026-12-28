@@ -229,13 +229,24 @@ export function getTechIcon(name: string): IconType | null {
   return LuCode;
 }
 
+const MONOCHROME_HEX_COLORS = new Set(["#ffffff", "#fff", "#000000", "#000"]);
+
 export function getTechColor(name: string): string {
   const key = name.toLowerCase().trim();
-  if (techColorMap[key]) return techColorMap[key];
-  for (const [techKey, color] of Object.entries(techColorMap)) {
-    if (key.includes(techKey) || techKey.includes(key)) return color;
+  let color = "#A3A3A3";
+  if (techColorMap[key]) {
+    color = techColorMap[key];
+  } else {
+    for (const [techKey, mapped] of Object.entries(techColorMap)) {
+      if (key.includes(techKey) || techKey.includes(key)) {
+        color = mapped;
+        break;
+      }
+    }
   }
-  return "#A3A3A3";
+  return MONOCHROME_HEX_COLORS.has(color.toLowerCase())
+    ? "currentColor"
+    : color;
 }
 
 export interface TechBadgeProps {
@@ -257,7 +268,7 @@ export const TechBadge: React.FC<TechBadgeProps> = ({
 
   return (
     <span
-      className={`inline-flex items-center rounded-lg font-mono text-neutral-300 bg-[#0c0c0e] border border-neutral-800 hover:border-neutral-700 transition-colors select-none ${sizeClasses} ${className}`}
+      className={`inline-flex items-center rounded-lg font-mono text-foreground/90 bg-card/85 border border-border/80 hover:border-primary/45 transition-colors select-none ${sizeClasses} ${className}`}
     >
       {Icon && (
         <Icon

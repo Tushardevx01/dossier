@@ -8,10 +8,10 @@ const DynamicCertificatePreview = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full rounded-xl border border-neutral-800/80 bg-neutral-900/30 p-4 sm:p-6 md:p-8 flex items-center justify-center">
-        <div className="w-full aspect-[16/10] max-w-[660px] rounded-lg border border-neutral-800/80 bg-neutral-950/70 flex flex-col items-center justify-center gap-3 animate-pulse">
-          <div className="w-7 h-7 rounded-full border-2 border-neutral-700 border-t-neutral-300 animate-spin" />
-          <span className="text-xs font-mono text-neutral-500 uppercase tracking-wider">
+      <div className="w-full rounded-xl border border-border/80 bg-card/70 p-4 sm:p-6 md:p-8 flex items-center justify-center">
+        <div className="w-full aspect-[16/10] max-w-[660px] rounded-lg border border-border/80 bg-muted/60 flex flex-col items-center justify-center gap-3 animate-pulse">
+          <div className="w-7 h-7 rounded-full border-2 border-border border-t-primary animate-spin" />
+          <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
             Loading Certificate Preview...
           </span>
         </div>

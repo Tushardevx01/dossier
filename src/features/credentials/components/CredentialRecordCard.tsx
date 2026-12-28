@@ -21,7 +21,6 @@ export function CredentialRecordCard({
   const credSlug = credential.slug || slugifyTitle(credential.title);
   const formattedDate = formatCardDate(credential.issueDate);
 
-  // Clean description for card display: remove Markdown formatting and leading headers
   const rawDescription = credential.description
     ? stripMarkdown(credential.description)
     : "";
@@ -32,7 +31,10 @@ export function CredentialRecordCard({
   return (
     <Link
       href={`/credentials/${credSlug}`}
-      className="group relative flex flex-col rounded-2xl border border-dashed border-neutral-800 bg-[#0c0c0c] hover:border-neutral-700 transition-colors duration-200 overflow-hidden focus:outline-none focus:ring-1 focus:ring-neutral-600"
+      transitionTypes={["nav-forward"]}
+      data-cursor="link"
+      data-sound="tap"
+      className="group/card relative flex flex-col rounded-2xl border border-dashed border-border/80 bg-card/85 text-card-foreground shadow-sm backdrop-blur-md hover:border-primary/50 hover:shadow-md transition-colors duration-200 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {/* Top Half: Certificate Asset Preview */}
       <div className="w-full">
@@ -42,37 +44,34 @@ export function CredentialRecordCard({
       {/* Bottom Half: Content & Metadata */}
       <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between">
         <div>
-          {/* Title in Serif */}
-          <h3 className="text-xl sm:text-2xl font-serif text-white group-hover:text-neutral-200 transition-colors leading-snug">
+          <h3 className="text-xl sm:text-2xl font-serif text-card-foreground group-hover/card:text-primary transition-colors leading-snug">
             {credential.title}
           </h3>
 
-          {/* Issuer with Award/Medal Ribbon Icon */}
           {credential.issuer && (
-            <div className="flex items-center gap-1.5 text-xs sm:text-sm text-neutral-400 mt-2">
-              <LuAward className="w-4 h-4 text-neutral-400 shrink-0" />
+            <div className="flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground mt-2">
+              <LuAward className="w-4 h-4 text-muted-foreground shrink-0" />
               <span>{credential.issuer}</span>
             </div>
           )}
 
-          {/* 2-line Clamped Description */}
           {cleanDescription && (
-            <p className="text-sm text-neutral-400 leading-relaxed mt-4 line-clamp-2">
+            <p className="text-sm text-muted-foreground leading-relaxed mt-4 line-clamp-2">
               {cleanDescription}
             </p>
           )}
         </div>
 
         {/* Footer Row: Date & "Show Credential ↗" */}
-        <div className="mt-6 pt-4 border-t border-neutral-800/80 flex items-center justify-between text-xs text-neutral-400">
+        <div className="mt-6 pt-4 border-t border-border/80 flex items-center justify-between text-xs text-muted-foreground">
           <div className="flex items-center gap-1.5">
-            <LuCalendar className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+            <LuCalendar className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span>{formattedDate}</span>
           </div>
 
-          <div className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-white group-hover:text-neutral-200 transition-colors">
+          <div className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-foreground group-hover/card:text-primary transition-colors">
             <span>Show Credential</span>
-            <LuArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <LuArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5" />
           </div>
         </div>
       </div>

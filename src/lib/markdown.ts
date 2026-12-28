@@ -38,7 +38,7 @@ function parseInlineMarkdown(text: string): string {
   result = result.replace(/`([^`]+)`/g, (_match, codeContent) => {
     const idx = codePlaceholders.length;
     codePlaceholders.push(
-      `<code class="rounded bg-neutral-900 border border-neutral-800 px-1.5 py-0.5 font-mono text-xs text-neutral-200">${escapeHtml(
+      `<code class="rounded bg-muted border border-border px-1.5 py-0.5 font-mono text-xs text-foreground">${escapeHtml(
         codeContent,
       )}</code>`,
     );
@@ -62,7 +62,7 @@ function parseInlineMarkdown(text: string): string {
       ? ' target="_blank" rel="noopener noreferrer"'
       : "";
 
-    return `<a href="${safeUrl}"${targetRel} class="text-white underline underline-offset-4 decoration-neutral-600 hover:decoration-white transition-colors">${parseInlineMarkdown(
+    return `<a href="${safeUrl}"${targetRel} class="text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary transition-colors">${parseInlineMarkdown(
       label,
     )}</a>`;
   });
@@ -70,21 +70,21 @@ function parseInlineMarkdown(text: string): string {
   // 3. Bold: **text** or __text__
   result = result.replace(
     /\*\*(.*?)\*\*/g,
-    '<strong class="font-semibold text-white">$1</strong>',
+    '<strong class="font-semibold text-foreground">$1</strong>',
   );
   result = result.replace(
     /__(.*?)__/g,
-    '<strong class="font-semibold text-white">$1</strong>',
+    '<strong class="font-semibold text-foreground">$1</strong>',
   );
 
   // 4. Italic: *text* or _text_ (excluding inside words)
   result = result.replace(
     /(^|[^\w*])\*([^*\n]+)\*([^\w*]|$)/g,
-    '$1<em class="italic text-neutral-200">$2</em>$3',
+    '$1<em class="italic text-foreground/90">$2</em>$3',
   );
   result = result.replace(
     /(^|[^\w_])_([^_\n]+)_([^\w_]|$)/g,
-    '$1<em class="italic text-neutral-200">$2</em>$3',
+    '$1<em class="italic text-foreground/90">$2</em>$3',
   );
 
   // 5. Restore code placeholders safely (using function replacer to prevent $1, $& pattern expansions)
@@ -160,7 +160,7 @@ export function renderMarkdownToHtml(
       }
       const rawCode = codeLines.join("\n");
       htmlBlocks.push(
-        `<pre class="my-6 overflow-x-auto rounded-lg border border-neutral-800 bg-[#0d1117] p-4 font-mono text-xs text-neutral-300 leading-relaxed"><code>${escapeHtml(
+        `<pre class="surface-terminal my-6 overflow-x-auto rounded-lg border border-white/10 p-4 font-mono text-xs leading-relaxed"><code>${escapeHtml(
           rawCode,
         )}</code></pre>`,
       );
@@ -169,7 +169,7 @@ export function renderMarkdownToHtml(
 
     // 2. Horizontal Rule (--- or *** or ___)
     if (/^(?:---|\*\*\*|___)$/.test(trimmed)) {
-      htmlBlocks.push('<hr class="my-8 border-neutral-800/80" />');
+      htmlBlocks.push('<hr class="my-8 border-border" />');
       i++;
       continue;
     }
@@ -184,19 +184,19 @@ export function renderMarkdownToHtml(
 
         if (level === 1) {
           htmlBlocks.push(
-            `<h1 class="text-2xl sm:text-3xl font-serif text-white tracking-tight mt-10 mb-4">${innerHtml}</h1>`,
+            `<h1 class="text-2xl sm:text-3xl font-serif text-foreground tracking-tight mt-10 mb-4">${innerHtml}</h1>`,
           );
         } else if (level === 2) {
           htmlBlocks.push(
-            `<h2 class="text-lg sm:text-xl font-mono text-white tracking-wide uppercase mt-10 mb-4 pb-2 border-b border-neutral-800/80">${innerHtml}</h2>`,
+            `<h2 class="text-lg sm:text-xl font-mono text-foreground tracking-wide uppercase mt-10 mb-4 pb-2 border-b border-border">${innerHtml}</h2>`,
           );
         } else if (level === 3) {
           htmlBlocks.push(
-            `<h3 class="text-base sm:text-lg font-mono text-neutral-200 font-semibold mt-6 mb-3">${innerHtml}</h3>`,
+            `<h3 class="text-base sm:text-lg font-mono text-foreground/90 font-semibold mt-6 mb-3">${innerHtml}</h3>`,
           );
         } else {
           htmlBlocks.push(
-            `<h4 class="text-sm sm:text-base font-mono text-neutral-300 font-medium mt-4 mb-2">${innerHtml}</h4>`,
+            `<h4 class="text-sm sm:text-base font-mono text-foreground/85 font-medium mt-4 mb-2">${innerHtml}</h4>`,
           );
         }
         i++;
@@ -213,7 +213,7 @@ export function renderMarkdownToHtml(
       }
       const quoteText = quoteLines.join("<br />");
       htmlBlocks.push(
-        `<blockquote class="my-6 border-l-2 border-neutral-700 pl-4 py-1 italic text-neutral-400 text-sm sm:text-base leading-relaxed">${parseInlineMarkdown(
+        `<blockquote class="my-6 border-l-2 border-primary/50 pl-4 py-1 italic text-muted-foreground text-sm sm:text-base leading-relaxed">${parseInlineMarkdown(
           quoteText,
         )}</blockquote>`,
       );
@@ -238,7 +238,7 @@ export function renderMarkdownToHtml(
       const theadHtml = `<tr>${headerCells
         .map(
           (cell) =>
-            `<th class="px-5 py-3 text-left font-semibold text-white">${parseInlineMarkdown(
+            `<th class="px-5 py-3 text-left font-semibold text-foreground">${parseInlineMarkdown(
               cell,
             )}</th>`,
         )
@@ -251,7 +251,9 @@ export function renderMarkdownToHtml(
               .map(
                 (cell, cellIdx) =>
                   `<td class="px-5 py-3 ${
-                    cellIdx === 0 ? "text-neutral-400" : "text-neutral-200"
+                    cellIdx === 0
+                      ? "text-muted-foreground"
+                      : "text-foreground/90"
                   }">${parseInlineMarkdown(cell)}</td>`,
               )
               .join("")}</tr>`,
@@ -259,7 +261,7 @@ export function renderMarkdownToHtml(
         .join("");
 
       htmlBlocks.push(
-        `<div class="my-6 overflow-x-auto rounded-lg border border-neutral-800"><table class="w-full text-left border-collapse"><thead class="bg-neutral-900 border-b border-neutral-800 text-xs font-mono uppercase tracking-wider text-neutral-400">${theadHtml}</thead><tbody class="divide-y divide-neutral-800/80 bg-neutral-950/40 text-neutral-300 font-mono text-xs">${tbodyHtml}</tbody></table></div>`,
+        `<div class="my-6 overflow-x-auto rounded-lg border border-border"><table class="w-full text-left border-collapse"><thead class="bg-muted/75 border-b border-border text-xs font-mono uppercase tracking-wider text-muted-foreground">${theadHtml}</thead><tbody class="divide-y divide-border/80 bg-card/50 text-foreground/85 font-mono text-xs">${tbodyHtml}</tbody></table></div>`,
       );
       continue;
     }
@@ -276,7 +278,7 @@ export function renderMarkdownToHtml(
         .map((item) => `<li>${parseInlineMarkdown(item)}</li>`)
         .join("");
       htmlBlocks.push(
-        `<ul class="my-4 space-y-2 text-sm sm:text-base text-neutral-300 list-disc list-inside">${itemsHtml}</ul>`,
+        `<ul class="my-4 space-y-2 text-sm sm:text-base text-foreground/85 list-disc list-inside">${itemsHtml}</ul>`,
       );
       continue;
     }
@@ -293,7 +295,7 @@ export function renderMarkdownToHtml(
         .map((item) => `<li>${parseInlineMarkdown(item)}</li>`)
         .join("");
       htmlBlocks.push(
-        `<ol class="my-4 space-y-2 text-sm sm:text-base text-neutral-300 list-decimal list-inside">${itemsHtml}</ol>`,
+        `<ol class="my-4 space-y-2 text-sm sm:text-base text-foreground/85 list-decimal list-inside">${itemsHtml}</ol>`,
       );
       continue;
     }
@@ -322,7 +324,7 @@ export function renderMarkdownToHtml(
     if (paragraphLines.length > 0) {
       const pText = paragraphLines.join(" ");
       htmlBlocks.push(
-        `<p class="text-sm sm:text-base text-neutral-300 leading-relaxed my-4">${parseInlineMarkdown(
+        `<p class="text-sm sm:text-base text-foreground/85 leading-relaxed my-4">${parseInlineMarkdown(
           pText,
         )}</p>`,
       );
@@ -331,7 +333,7 @@ export function renderMarkdownToHtml(
     // Failsafe: guarantee loop progress if an unexpected or malformed line was not consumed
     if (i === prevI) {
       htmlBlocks.push(
-        `<p class="text-sm sm:text-base text-neutral-300 leading-relaxed my-4">${parseInlineMarkdown(
+        `<p class="text-sm sm:text-base text-foreground/85 leading-relaxed my-4">${parseInlineMarkdown(
           trimmed,
         )}</p>`,
       );
