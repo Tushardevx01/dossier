@@ -1,197 +1,159 @@
 "use client";
 
-import Image from "next/image";
-import { motion, useInView } from "motion/react";
-import { useRef } from "react";
-import { nasalization } from "@/config/fonts";
-import { selfData } from "@/config/profile";
-import Link from "next/link";
-import { LuMapPinned } from "react-icons/lu";
+import type { CSSProperties, JSX } from "react";
 
-export const About = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, {
-    once: true,
-    margin: "-60px",
-    amount: 0.2,
-  });
+import { AnimatedGlyph } from "@/components/ui/AnimatedGlyph";
+import { LinkPreview } from "@/components/ui/LinkPreview";
+import { NoteCallout } from "@/components/ui/NoteCallout";
+import { mono, nasalization } from "@/config/fonts";
+import { selfData } from "@/config/profile";
+import { AvatarMorph } from "@/features/portfolio/components/AvatarMorph";
+
+export const About = (): JSX.Element => {
+  const locationLabel = `${selfData.current_location.city}, ${selfData.current_location.state}`;
+  const mapsQuery = [
+    selfData.current_location.city,
+    selfData.current_location.state,
+    selfData.current_location.country,
+  ]
+    .map((part) => encodeURIComponent(part))
+    .join("+");
 
   return (
     <section
       id="about"
-      ref={ref}
-      className="py-24 max-w-6xl mx-auto relative overflow-hidden scroll-mt-24"
+      aria-label="About Tushar Kanti Dey"
+      className="relative mx-auto max-w-6xl scroll-mt-24 overflow-x-clip py-24"
     >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 overflow-x-hidden">
+      <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
         {/* Title Section */}
-        <motion.div
-          className="mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-          transition={{
-            duration: 0.6,
-            delay: 0.2,
-            ease: "easeOut",
-          }}
-        >
+        <div className="rise mb-14 space-y-3">
+          <p className={`${mono.className} section-label text-primary/85`}>
+            {"// Identity & Systems"}
+          </p>
           <h2
-            className={`${nasalization.className} text-3xl sm:text-4xl md:text-5xl font-bold relative`}
-            style={{ color: "hsl(var(--primary))" }}
+            className={`${nasalization.className} text-3xl font-bold text-foreground sm:text-4xl md:text-5xl`}
           >
-            Systems That{" "}
-            <span style={{ color: "hsl(var(--foreground) / 0.5)" }}>
-              Endure.
-            </span>
+            Systems That <span className="text-primary">Endure.</span>
           </h2>
-          <p
-            className="mt-3 text-sm sm:text-base"
-            style={{ color: "hsl(var(--foreground) / 0.5)" }}
-          >
+          <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
             End-to-end engineering — from interface to infrastructure.
           </p>
-        </motion.div>
+        </div>
 
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <motion.div
-            className="flex justify-center md:justify-start"
-            initial={{ opacity: 0, x: -60 }}
-            animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -60 }}
-            transition={{
-              duration: 0.7,
-              ease: [0.25, 0.46, 0.45, 0.94],
-            }}
+        <div className="grid items-start gap-12 md:grid-cols-12 lg:gap-14">
+          {/* Interactive WebGL2 AvatarMorph Portrait + Handwritten NoteCallout */}
+          <div
+            className="rise flex flex-col items-center md:col-span-5 md:items-start"
+            style={{ "--rise-delay": "60ms" } as CSSProperties}
           >
-            <motion.div
-              className="relative group w-full"
-              whileHover={{
-                scale: 1.02,
-                y: -4,
-                transition: {
-                  duration: 0.3,
-                  type: "spring" as const,
-                  stiffness: 400,
-                  damping: 25,
-                },
-              }}
-            >
-              <div
-                className="w-full max-w-md h-64 sm:h-80 rounded-2xl overflow-hidden relative border-2 group/image"
-                style={{ borderColor: "hsl(var(--glass-border))" }}
-              >
-                <motion.div
-                  initial={{ scale: 1.1, opacity: 0 }}
-                  whileInView={{ scale: 1, opacity: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.7, delay: 0.3 }}
-                  className="relative w-full h-full"
-                >
-                  <Image
-                    src="/images/me.png"
-                    alt="Tushar Kanti Dey, Full Stack Developer and DevOps Engineer "
-                    fill
-                    loading="lazy"
-                    sizes="(max-width: 768px) 100vw, 448px"
-                    className="object-cover transition-all duration-700 ease-in-out filter grayscale group-hover/image:grayscale-0 group-hover/image:scale-105"
-                  />
-
-                  <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-primary/5 opacity-0 group-hover/image:opacity-100 transition-opacity duration-700" />
-                </motion.div>
+            <div className="w-full max-w-md space-y-3">
+              <div className="flex justify-end pr-2">
+                <NoteCallout
+                  text="friendly neighborhood systems engineer"
+                  arrowDirection="bottom-left"
+                  fadeOnScroll={false}
+                />
               </div>
-            </motion.div>
-          </motion.div>
 
-          <motion.div
-            className="space-y-6"
-            initial={{ opacity: 0, x: 60 }}
-            animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 60 }}
-            transition={{
-              duration: 0.7,
-              delay: 0.2,
-              ease: [0.25, 0.46, 0.45, 0.94],
-            }}
-          >
-            <motion.div
-              className="space-y-6 leading-relaxed"
-              style={{ color: "hsl(var(--foreground) / 0.8)" }}
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-            >
+              <AvatarMorph
+                src="/images/me.png"
+                alt="Tushar Kanti Dey, Full Stack Developer and DevOps Engineer"
+                width={448}
+                height={448}
+                className="aspect-square w-full"
+              />
+            </div>
+          </div>
+
+          {/* Editorial Bio + Gooey LinkPreview Cards */}
+          <div className="space-y-7 md:col-span-7">
+            <div className="space-y-5 leading-relaxed">
               {selfData.about.map((paragraph, index) => (
-                <motion.p
+                <p
                   key={index}
-                  className="text-sm sm:text-base leading-relaxed"
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={
-                    isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 15 }
+                  className="rise text-sm leading-relaxed text-foreground/85 sm:text-base"
+                  style={
+                    {
+                      "--rise-delay": `${90 + index * 55}ms`,
+                    } as CSSProperties
                   }
-                  transition={{
-                    duration: 0.5,
-                    delay: 0.6 + index * 0.1,
-                    ease: "easeOut",
-                  }}
-                  whileHover={{
-                    x: 4,
-                    transition: { duration: 0.2 },
-                  }}
                 >
                   {paragraph}
-                </motion.p>
+                </p>
               ))}
-            </motion.div>
+            </div>
 
-            <motion.div
-              className="flex items-center gap-4 text-xs sm:text-sm"
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-              transition={{
-                duration: 0.6,
-                delay: 0.8,
-                ease: "easeOut",
-              }}
+            <div
+              className="rise rounded-2xl border border-border/80 bg-card/85 p-4 shadow-sm backdrop-blur-md sm:p-5"
+              style={{ "--rise-delay": "360ms" } as CSSProperties}
             >
-              <motion.div
-                whileHover={{
-                  scale: 1.05,
-                  y: -2,
-                  transition: { duration: 0.3 },
-                }}
-                whileTap={{ scale: 0.95 }}
+              <p
+                className={`${mono.className} mb-3 text-[11px] uppercase tracking-[0.18em] text-muted-foreground`}
               >
-                <Link
-                  href={`https://www.google.com/maps/place/${selfData.current_location.city}+${selfData.current_location.state}+${selfData.current_location.country}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="View Location on Google Maps"
-                  className="flex items-center gap-2 sm:gap-3 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full border border-primary/20 hover:border-primary/50 group transition-all duration-300"
+                Coordinates & Affiliations
+              </p>
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-xs sm:text-sm">
+                <LinkPreview
+                  href={`https://www.google.com/maps/place/${mapsQuery}`}
+                  title={`${selfData.current_location.city}, India`}
+                  subtitle="GMT+5:30 • Engineering base"
+                  meta="Base"
+                  className="rounded-full border border-border/80 bg-background/70 px-3.5 py-2 hover:border-primary/50"
                 >
-                  <motion.div
-                    animate={
-                      isInView ? { rotate: [0, -8, 8, 0] } : { rotate: 0 }
-                    }
-                    transition={{
-                      duration: 2,
-                      repeat: Infinity,
-                      delay: 1.5,
-                      ease: "easeInOut",
-                    }}
-                  >
-                    <LuMapPinned
-                      className="w-4 h-4 transition-colors group-hover:scale-110"
-                      style={{ color: "hsl(var(--primary))" }}
-                    />
-                  </motion.div>
-                  <span
-                    className="transition-colors"
-                    style={{ color: "hsl(var(--foreground))" }}
-                  >
-                    {selfData.current_location.city},{" "}
-                    {selfData.current_location.state}
-                  </span>
-                </Link>
-              </motion.div>
-            </motion.div>
-          </motion.div>
+                  <AnimatedGlyph
+                    name="arrow-up-right"
+                    className="h-3.5 w-3.5 text-primary"
+                  />
+                  <span>{locationLabel}</span>
+                </LinkPreview>
+
+                <LinkPreview
+                  href="https://azmth.in/"
+                  title="AZMTH Engineering"
+                  subtitle="Full Stack Engineer — production systems & CI/CD"
+                  meta="2024–2026"
+                  className="rounded-full border border-border/80 bg-background/70 px-3.5 py-2 hover:border-primary/50"
+                >
+                  <AnimatedGlyph
+                    name="work"
+                    className="h-3.5 w-3.5 text-secondary"
+                  />
+                  <span>AZMTH</span>
+                </LinkPreview>
+
+                <LinkPreview
+                  href="https://cycoders.in"
+                  title="CYCODERS Platform"
+                  subtitle="Co-Tech Lead — architecture & mentoring"
+                  meta="2025–Now"
+                  className="rounded-full border border-border/80 bg-background/70 px-3.5 py-2 hover:border-primary/50"
+                >
+                  <AnimatedGlyph
+                    name="spider"
+                    className="h-3.5 w-3.5 text-primary"
+                  />
+                  <span>CYCODERS</span>
+                </LinkPreview>
+
+                <LinkPreview
+                  href="/#contact"
+                  title="Direct Transmission"
+                  subtitle={selfData.email}
+                  meta="Contact"
+                  external={false}
+                  className="rounded-full border border-primary/40 bg-primary/10 px-3.5 py-2 text-foreground hover:border-primary/70 hover:bg-primary/15"
+                >
+                  <AnimatedGlyph
+                    name="arrow"
+                    className="h-3.5 w-3.5 text-primary"
+                  />
+                  <span>Get in touch</span>
+                </LinkPreview>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
