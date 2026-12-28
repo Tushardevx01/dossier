@@ -377,6 +377,17 @@ describe("SpiderCursor & AgentPlainTextModal", () => {
     });
     expect(cursor).toHaveAttribute("data-variant", "button");
 
+    // Origin prefix spoof must be classified as external via URL().origin comparison
+    const spoofedLink = document.createElement("a");
+    spoofedLink.href = `${window.location.origin}.evil.com/phish`;
+    spoofedLink.textContent = "Spoof";
+    document.body.appendChild(spoofedLink);
+    act(() => {
+      fireEvent.pointerMove(spoofedLink, { clientX: 90, clientY: 90 });
+    });
+    expect(cursor).toHaveAttribute("data-variant", "external");
+    spoofedLink.remove();
+
     unmount();
     const removed = removeWindowSpy.mock.calls.map(([evt]) => evt);
     expect(removed).toContain("pointermove");
@@ -591,5 +602,42 @@ describe("SpiderCursor & AgentPlainTextModal", () => {
     expect(() =>
       fireEvent.click(screen.getByRole("button", { name: /copy/i })),
     ).not.toThrow();
+  });
+
+  it("ignores delayed clipboard resolution after AgentPlainTextModal closes or unmounts", async () => {
+    let resolveClipboard!: () => void;
+    const writeText = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveClipboard = resolve;
+        }),
+    );
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      writable: true,
+      value: { writeText },
+    });
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response("# Manifest", { status: 200 }),
+    );
+    const setTimeoutSpy = vi.spyOn(window, "setTimeout");
+
+    const { rerender } = render(
+      <AgentPlainTextModal open={true} onClose={vi.fn()} />,
+    );
+    await waitFor(() =>
+      expect(screen.getByText("# Manifest")).toBeInTheDocument(),
+    );
+
+    setTimeoutSpy.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: /copy/i }));
+    rerender(<AgentPlainTextModal open={false} onClose={vi.fn()} />);
+
+    await act(async () => {
+      resolveClipboard();
+      await Promise.resolve();
+    });
+
+    expect(setTimeoutSpy).not.toHaveBeenCalled();
   });
 });

@@ -58,7 +58,7 @@ export function ArticleToc({
   };
 
   return (
-    <aside className="hidden xl:block fixed right-8 2xl:right-16 top-32 w-56 z-20">
+    <aside className="hidden 2xl:block fixed right-8 2xl:right-16 top-32 w-56 z-20">
       <nav aria-label="Article navigation">
         <div className="space-y-0.5 rounded-2xl border border-border/80 bg-card/80 p-3 shadow-sm backdrop-blur-md">
           <p className="mb-3 px-2.5 font-mono text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">

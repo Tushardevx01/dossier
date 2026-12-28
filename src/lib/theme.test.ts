@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
   THEME_BOOT_SCRIPT,
@@ -7,6 +9,37 @@ import {
   readStoredTheme,
 } from "@/lib/theme";
 import { runWithViewTransition } from "@/lib/viewTransition";
+
+function parseHslToken(block: string, varName: string): [number, number, number] {
+  const match = block.match(
+    new RegExp(`${varName}\\s*:\\s*(\\d+(?:\\.\\d+)?)\\s+(\\d+(?:\\.\\d+)?)%\\s+(\\d+(?:\\.\\d+)?)%`),
+  );
+  if (!match) {
+    throw new Error(`Missing HSL token ${varName}`);
+  }
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
+function hslToRelativeLuminance([h, s, l]: [number, number, number]): number {
+  const sat = s / 100;
+  const light = l / 100;
+  const a = sat * Math.min(light, 1 - light);
+  const channel = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const c = light - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * channel(0) + 0.7152 * channel(8) + 0.0722 * channel(4);
+}
+
+function wcagContrast(
+  hslA: [number, number, number],
+  hslB: [number, number, number],
+): number {
+  const lumA = hslToRelativeLuminance(hslA);
+  const lumB = hslToRelativeLuminance(hslB);
+  return (Math.max(lumA, lumB) + 0.05) / (Math.min(lumA, lumB) + 0.05);
+}
 
 describe("theme utilities", () => {
   const originalStartViewTransition = document.startViewTransition;
@@ -222,5 +255,42 @@ describe("runWithViewTransition", () => {
 
     expect(startViewTransition).not.toHaveBeenCalled();
     expect(update).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("WCAG AA CSS contrast contracts", () => {
+  it("achieves >= 4.5:1 contrast for resting and hover primary CTA tokens in both :root and .dark and keeps .section-label opaque", () => {
+    const css = fs.readFileSync(
+      path.resolve(process.cwd(), "src/app/globals.css"),
+      "utf8",
+    );
+
+    const rootBlock = css.match(/:root\s*\{([\s\S]*?)\n\s*\}/)?.[1] ?? "";
+    const darkBlock = css.match(/\.dark\s*\{([\s\S]*?)\n\s*\}/)?.[1] ?? "";
+    expect(rootBlock.length).toBeGreaterThan(0);
+    expect(darkBlock.length).toBeGreaterThan(0);
+
+    for (const [label, block] of [
+      [":root", rootBlock],
+      [".dark", darkBlock],
+    ] as const) {
+      const primary = parseHslToken(block, "--primary");
+      const hoverPrimary = parseHslToken(block, "--hover-primary");
+      const primaryFg = parseHslToken(block, "--primary-foreground");
+
+      expect(
+        wcagContrast(primary, primaryFg),
+        `${label} resting --primary vs --primary-foreground`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        wcagContrast(hoverPrimary, primaryFg),
+        `${label} --hover-primary vs --primary-foreground`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+
+    const sectionLabelBlock =
+      css.match(/\.section-label\s*\{([\s\S]*?)\}/)?.[1] ?? "";
+    expect(sectionLabelBlock).toContain("color: hsl(var(--primary));");
+    expect(sectionLabelBlock).not.toContain("/ 0.75");
   });
 });

@@ -26,7 +26,7 @@ export const About = (): JSX.Element => {
       <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
         {/* Title Section */}
         <div className="rise mb-14 space-y-3">
-          <p className={`${mono.className} section-label text-primary/85`}>
+          <p className={`${mono.className} section-label text-primary`}>
             {"// Identity & Systems"}
           </p>
           <h2

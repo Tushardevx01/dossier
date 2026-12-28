@@ -341,7 +341,7 @@ export function ReadingProgressMenu({
   return (
     <div
       ref={containerRef}
-      className="fixed bottom-4 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col items-center"
+      className="fixed bottom-4 left-1/2 z-[45] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col items-center"
     >
       {open && (
         <nav

@@ -30,7 +30,7 @@ export function SiteShell({ children }: SiteShellProps): JSX.Element {
       <Navbar />
       <UtilityControls />
       <div className="relative flex min-h-screen flex-col">
-        <div className="relative z-10 flex-1">{children}</div>
+        <div className="flex-1">{children}</div>
         <Footer />
       </div>
     </>

@@ -81,14 +81,15 @@ float evalCornerWeb(
   float sector = 6.2831853 / spokes;
   float modA = abs(mod(a + sector * 0.5, sector) - sector * 0.5);
   float spokeDist = sin(modA) * r;
-  float spokeLine = smoothstep(0.0048, 0.0009, spokeDist);
+  float spokeLine = 1.0 - smoothstep(0.0009, 0.0048, spokeDist);
 
   float sag = cos(a * spokes) * 0.011 * (0.35 + r);
   float ringPhase = fract((r + sag) * ringFreq);
   float ringDist = min(ringPhase, 1.0 - ringPhase) / ringFreq;
-  float ringLine = smoothstep(0.0038, 0.0008, ringDist);
+  float ringLine = 1.0 - smoothstep(0.0008, 0.0038, ringDist);
 
-  float envelope = smoothstep(maxR, maxR * 0.58, r) * smoothstep(0.02, 0.14, r);
+  float envelope =
+    (1.0 - smoothstep(maxR * 0.58, maxR, r)) * smoothstep(0.02, 0.14, r);
   return clamp(max(spokeLine, ringLine * 0.9), 0.0, 1.0) * envelope;
 }
 
@@ -115,7 +116,8 @@ void main() {
         vec2 rVec = p - origin;
         float rDist = length(rVec);
         float radius = age * 0.72;
-        float ring = exp(-pow((rDist - radius) / 0.068, 2.0)) * exp(-age * 1.25) * rip.w;
+        float dr = (rDist - radius) / 0.068;
+        float ring = exp(-(dr * dr)) * exp(-age * 1.25) * rip.w;
         disp += (rDist > 0.0001 ? normalize(rVec) : vec2(0.0)) * ring * 0.030;
         rippleGlow += ring;
       }
@@ -189,7 +191,7 @@ void main() {
     u_light
   );
 
-  float topFade = smoothstep(1.0, 0.70, uv.y);
+  float topFade = 1.0 - smoothstep(0.70, 1.0, uv.y);
   float strandAlpha = webMask * mix(0.32 + ptrField * 0.38 + rippleGlow * 0.52, 0.20 + ptrField * 0.28 + rippleGlow * 0.38, u_light);
   float emberAlpha = clamp(emberMask * mix(0.55, 0.24, u_light), 0.0, 0.65);
 

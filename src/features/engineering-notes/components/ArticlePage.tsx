@@ -45,7 +45,11 @@ export function ArticlePage({ post, slug }: ArticlePageProps) {
         <ArticleHero post={post} />
 
         {/* Sticky TOC on Desktop (client island) */}
-        <ArticleToc containerSelector="#article-prose" headingLevels={[2, 3]} />
+        <ArticleToc
+          key={slug}
+          containerSelector="#article-prose"
+          headingLevels={[2, 3]}
+        />
 
         {/* Main Content (client island handles Prism highlighting only) */}
         <PrismHighlighter slug={slug}>
@@ -72,6 +76,7 @@ export function ArticlePage({ post, slug }: ArticlePageProps) {
         </PrismHighlighter>
 
         <ReadingProgressMenu
+          key={slug}
           containerSelector="#article-prose"
           headingLevels={[2, 3]}
           title={post.title}
@@ -97,7 +102,7 @@ function TakeawaysSection({ takeaways }: { takeaways: string[] }) {
             className="flex gap-4 p-4 rounded-xl border border-border/75 bg-muted/40 hover:bg-muted/65 transition-colors"
           >
             <span
-              className="text-emerald-700 dark:text-emerald-400 font-bold mt-1 flex-shrink-0"
+              className="text-emerald-800 dark:text-emerald-400 font-bold mt-1 flex-shrink-0"
               aria-hidden="true"
             >
               •

@@ -10,7 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "btn-primary relative overflow-hidden bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 hover:shadow-[0_0_24px_hsl(var(--primary)/0.32)] before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:bg-[linear-gradient(110deg,transparent_20%,hsl(var(--primary-foreground)/0.24)_50%,transparent_80%)] before:transition-transform before:duration-500 hover:before:translate-x-full motion-reduce:before:hidden",
+          "btn-primary relative overflow-hidden bg-primary text-primary-foreground shadow-sm hover:bg-[hsl(var(--hover-primary))] hover:shadow-[0_0_24px_hsl(var(--primary)/0.32)] before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:bg-[linear-gradient(110deg,transparent_20%,hsl(var(--primary-foreground)/0.24)_50%,transparent_80%)] before:transition-transform before:duration-500 hover:before:translate-x-full motion-reduce:before:hidden",
         destructive:
           "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:

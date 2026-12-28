@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type JSX } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { AnimatedGlyph, type GlyphName } from "@/components/ui/AnimatedGlyph";
@@ -66,7 +66,9 @@ function getTransitionTypes(href: string, pathname: string): string[] {
 export function Navbar(): JSX.Element {
   const pathname = usePathname() ?? "";
   const [mobileOpen, setMobileOpen] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
   const navContainerRef = useRef<HTMLElement | null>(null);
+  const toggleButtonRef = useRef<HTMLButtonElement | null>(null);
   const drawerId = useId();
 
   useEffect(() => {
@@ -80,7 +82,9 @@ export function Navbar(): JSX.Element {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        event.preventDefault();
         setMobileOpen(false);
+        toggleButtonRef.current?.focus();
       }
     };
 
@@ -103,6 +107,9 @@ export function Navbar(): JSX.Element {
   }, [mobileOpen]);
 
   const isHomeActive = pathname === "/";
+  const pillTransition = shouldReduceMotion
+    ? { duration: 0 }
+    : { type: "spring" as const, stiffness: 420, damping: 32 };
 
   return (
     <header
@@ -137,7 +144,7 @@ export function Navbar(): JSX.Element {
             <motion.span
               layoutId="nav-pill"
               aria-hidden="true"
-              transition={{ type: "spring", stiffness: 420, damping: 32 }}
+              transition={pillTransition}
               className="absolute inset-0 rounded-full border border-primary/45 bg-primary/15 shadow-sm"
             />
           )}
@@ -183,7 +190,7 @@ export function Navbar(): JSX.Element {
                   <motion.span
                     layoutId="nav-pill"
                     aria-hidden="true"
-                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    transition={pillTransition}
                     className="absolute inset-0 rounded-full border border-primary/45 bg-primary/15 shadow-sm"
                   />
                 )}
@@ -209,6 +216,7 @@ export function Navbar(): JSX.Element {
 
         {/* Mobile/tablet menu drawer toggle (below lg only) */}
         <button
+          ref={toggleButtonRef}
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label={

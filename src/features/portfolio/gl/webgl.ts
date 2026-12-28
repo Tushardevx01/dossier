@@ -412,7 +412,7 @@ export function mountManagedQuadShader({
   vertexSource,
   fragmentSource,
   uniformNames = [],
-  staticTime = 12,
+  staticTime = 13.5,
   onRender,
 }: ManagedQuadShaderOptions): ManagedQuadShaderController {
   const gl = getWebGL2Context(canvas);

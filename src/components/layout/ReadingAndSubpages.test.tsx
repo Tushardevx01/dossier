@@ -131,6 +131,7 @@ describe("ReadingProgressMenu, SharePage & Subpage Parity", () => {
     const menuRoot = container.querySelector(".reading-menu");
     expect(menuRoot).toBeInTheDocument();
     expect(menuRoot).toHaveClass("surface-terminal");
+    expect(menuRoot?.parentElement?.className).toContain("z-[45]");
     expect(container.querySelector("svg circle")).toBeInTheDocument();
 
     const trigger = screen.getByRole("button", { name: /overview/i });
@@ -296,6 +297,9 @@ describe("ReadingProgressMenu, SharePage & Subpage Parity", () => {
     const tocNav = screen.getByRole("navigation", {
       name: /article navigation/i,
     });
+    const tocAside = tocNav.closest("aside") as HTMLElement;
+    expect(tocAside.className).toContain("2xl:block");
+    expect(tocAside.className).not.toContain("xl:block");
     const partBtn = tocNav.querySelector("button:nth-of-type(1)");
     expect(partBtn).toBeInTheDocument();
 
@@ -340,6 +344,168 @@ describe("ReadingProgressMenu, SharePage & Subpage Parity", () => {
       </>,
     );
     expect(standaloneToc.querySelector("aside nav button")).toBeInTheDocument();
+  });
+
+  it("resets ArticleToc, ReadingProgressMenu, and CaseStudyShell state across soft-navigation slug changes", () => {
+    const post1: ArticlePost = {
+      id: "note-1",
+      slug: "note-one",
+      title: "Note One",
+      subtitle: "First",
+      date: "2026-10-12",
+      readTime: 5,
+      category: "Systems",
+      description: "First note",
+      difficulty: "Intermediate",
+      content: "<h2>Alpha Section</h2><p>One</p><h2>Beta Section</h2><p>Two</p>",
+      whatILearned: ["Bound queues"],
+      improvements: [],
+    };
+    const post2: ArticlePost = {
+      ...post1,
+      id: "note-2",
+      slug: "note-two",
+      title: "Note Two",
+      subtitle: "Second",
+      content: "<h2>Gamma Overview</h2><p>Three</p><h2>Delta Details</h2><p>Four</p>",
+    };
+
+    const { container, rerender } = render(
+      <ArticlePage post={post1} slug={post1.slug} />,
+    );
+    const articleMenu = container.querySelector(".reading-menu") as HTMLElement;
+    const menuTrigger = within(articleMenu).getByRole("button", {
+      name: /alpha section/i,
+    });
+    fireEvent.click(menuTrigger);
+    expect(menuTrigger).toHaveAttribute("aria-expanded", "true");
+
+    rerender(<ArticlePage post={post2} slug={post2.slug} />);
+    const updatedToc = screen.getByRole("navigation", {
+      name: /article navigation/i,
+    });
+    expect(
+      within(updatedToc).getByRole("button", { name: /gamma overview/i }),
+    ).toHaveAttribute("aria-current", "location");
+    expect(
+      within(updatedToc).queryByRole("button", { name: /alpha section/i }),
+    ).toBeNull();
+    const updatedArticleMenu = container.querySelector(
+      ".reading-menu",
+    ) as HTMLElement;
+    const updatedTrigger = within(updatedArticleMenu).getByRole("button", {
+      name: /gamma overview/i,
+    });
+    expect(updatedTrigger).toHaveAttribute("aria-expanded", "false");
+
+    const parsed1: ParsedCaseStudy = {
+      totalDiagrams: 0,
+      sections: [
+        {
+          id: "problem-1",
+          number: "01",
+          title: "Problem One",
+          badge: "SPEC",
+          sectionType: "problem",
+          pattern: "A",
+          intro: ["First"],
+          readingText: [],
+          constraints: [],
+          diagrams: [],
+          challenges: [],
+          solutions: [],
+          decisions: [],
+          outcomes: [],
+          tables: [],
+          supportingItems: [],
+          rawContentHtml: "",
+        },
+        {
+          id: "solution-1",
+          number: "02",
+          title: "Solution One",
+          badge: "ARCH",
+          sectionType: "approach",
+          pattern: "B",
+          intro: ["Second"],
+          readingText: [],
+          constraints: [],
+          diagrams: [],
+          challenges: [],
+          solutions: [],
+          decisions: [],
+          outcomes: [],
+          tables: [],
+          supportingItems: [],
+          rawContentHtml: "",
+        },
+      ],
+    };
+    const parsed2: ParsedCaseStudy = {
+      totalDiagrams: 0,
+      sections: [
+        {
+          ...parsed1.sections[0],
+          id: "problem-2",
+          title: "Problem Two",
+        },
+        {
+          ...parsed1.sections[1],
+          id: "solution-2",
+          title: "Solution Two",
+        },
+      ],
+    };
+
+    const caseView = render(
+      <CaseStudyRenderer
+        parsed={parsed1}
+        meta={{
+          slug: "case-one",
+          title: "Case One",
+          subtitle: "First",
+          excerpt: "First",
+          category: "Systems",
+          level: "Advanced",
+          readTime: 5,
+          date: "2026",
+          tags: ["Go"],
+        }}
+      />,
+    );
+
+    const nav1 = within(caseView.container).getByRole("complementary", {
+      name: /technical case study navigator/i,
+    });
+    const secondBtn = within(nav1).getByRole("button", {
+      name: /solution one/i,
+    });
+    fireEvent.click(secondBtn);
+    expect(secondBtn).toHaveAttribute("aria-current", "location");
+
+    caseView.rerender(
+      <CaseStudyRenderer
+        parsed={parsed2}
+        meta={{
+          slug: "case-two",
+          title: "Case Two",
+          subtitle: "Second",
+          excerpt: "Second",
+          category: "Systems",
+          level: "Advanced",
+          readTime: 6,
+          date: "2026",
+          tags: ["Go"],
+        }}
+      />,
+    );
+
+    const nav2 = within(caseView.container).getByRole("complementary", {
+      name: /technical case study navigator/i,
+    });
+    expect(
+      within(nav2).getByRole("button", { name: /problem two/i }),
+    ).toHaveAttribute("aria-current", "location");
   });
 
   it("supports ViewModeToggle, hover-dim-list, distinct link names, semantic TagBadge, and surface-terminal markdown code blocks", () => {
@@ -507,6 +673,10 @@ describe("ReadingProgressMenu, SharePage & Subpage Parity", () => {
     // Non-terminal shells/cards must not use hardcoded bg-black or bg-[#07070a]
     expect(container.querySelector(".bg-black")).toBeNull();
     expect(container.querySelector('[class*="bg-[#07070a]"]')).toBeNull();
+
+    // Light-mode emerald & muted contrast guards
+    expect(container.querySelector(".text-emerald-700")).toBeNull();
+    expect(container.querySelector('[class*="text-muted-foreground/80"]')).toBeNull();
   });
 
   it("renders CredentialsRegistry, CredentialRecordCard, and ResumePage with semantic theme surfaces", () => {

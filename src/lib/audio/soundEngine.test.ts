@@ -299,7 +299,7 @@ describe("soundEngine & UiSounds", () => {
     expect(observeSpy).not.toHaveBeenCalled();
   });
 
-  it("wires .rise elements with IntersectionObserver and cleans up on unmount", () => {
+  it("wires .rise elements with IntersectionObserver, suppresses audio before user gesture, plays after gesture, and cleans up on unmount", () => {
     let ioCallback: IntersectionObserverCallback | null = null;
     const observeSpy = vi.fn();
     const unobserveSpy = vi.fn();
@@ -332,33 +332,61 @@ describe("soundEngine & UiSounds", () => {
       createElement(
         Fragment,
         null,
-        createElement("div", { className: "rise" }),
+        createElement("div", { className: "rise", "data-testid": "rise-1" }),
+        createElement("div", { className: "rise", "data-testid": "rise-2" }),
         createElement(UiSounds, { onCue: cueSpy }),
       ),
     );
 
-    const riseEl = container.querySelector(".rise")!;
-    expect(riseEl).not.toHaveClass("is-in");
-    expect(observeSpy).toHaveBeenCalledWith(riseEl);
+    const riseEl1 = container.querySelector('[data-testid="rise-1"]')!;
+    const riseEl2 = container.querySelector('[data-testid="rise-2"]')!;
+    expect(riseEl1).not.toHaveClass("is-in");
+    expect(observeSpy).toHaveBeenCalledWith(riseEl1);
+    expect(observeSpy).toHaveBeenCalledWith(riseEl2);
 
+    // Pre-gesture intersection still reveals visually, but must NOT trigger AudioContext cues
     ioCallback!(
       [
         {
           isIntersecting: true,
-          target: riseEl,
+          target: riseEl1,
         } as unknown as IntersectionObserverEntry,
       ],
       {} as IntersectionObserver,
     );
 
-    expect(riseEl).toHaveClass("is-in");
-    expect(unobserveSpy).toHaveBeenCalledWith(riseEl);
-    expect(cueSpy).toHaveBeenCalled();
+    expect(riseEl1).toHaveClass("is-in");
+    expect(unobserveSpy).toHaveBeenCalledWith(riseEl1);
+    expect(cueSpy).not.toHaveBeenCalled();
+
+    // After first user gesture, subsequent reveal plays "open" cue cleanly
+    fireEvent.pointerDown(document);
+    ioCallback!(
+      [
+        {
+          isIntersecting: true,
+          target: riseEl2,
+        } as unknown as IntersectionObserverEntry,
+      ],
+      {} as IntersectionObserver,
+    );
+
+    expect(riseEl2).toHaveClass("is-in");
+    expect(unobserveSpy).toHaveBeenCalledWith(riseEl2);
+    expect(cueSpy).toHaveBeenCalledWith("open");
 
     unmount();
     expect(disconnectSpy).toHaveBeenCalled();
     expect(removeListenerSpy).toHaveBeenCalledWith(
       "click",
+      expect.any(Function),
+    );
+    expect(removeListenerSpy).toHaveBeenCalledWith(
+      "pointerdown",
+      expect.any(Function),
+    );
+    expect(removeListenerSpy).toHaveBeenCalledWith(
+      "keydown",
       expect.any(Function),
     );
   });

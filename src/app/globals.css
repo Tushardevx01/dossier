@@ -194,7 +194,7 @@ canvas {
     --popover: 240 18% 7%;
     --popover-foreground: 220 20% 94%;
 
-    --primary: 348 83% 56%;
+    --primary: 348 82% 44%;
     --primary-foreground: 0 0% 98%;
     --secondary: 214 90% 56%;
     --secondary-foreground: 220 20% 98%;
@@ -223,7 +223,7 @@ canvas {
 
     --sidebar: 240 20% 4%;
     --sidebar-foreground: 220 20% 90%;
-    --sidebar-primary: 348 83% 56%;
+    --sidebar-primary: 348 82% 44%;
     --sidebar-primary-foreground: 0 0% 98%;
     --sidebar-accent: 190 95% 55%;
     --sidebar-accent-foreground: 240 20% 6%;
@@ -276,7 +276,7 @@ canvas {
       hsl(348 83% 56% / 0.16) 100%
     );
 
-    --hover-primary: 348 85% 62%;
+    --hover-primary: 348 84% 48%;
     --hover-secondary: 214 92% 62%;
     --hover-accent: 190 95% 62%;
 
@@ -460,6 +460,7 @@ canvas {
 
   .btn-primary:hover {
     background: hsl(var(--hover-primary));
+    border-color: hsl(var(--hover-primary));
     box-shadow: var(--luxury-hover-glow);
     transform: translateY(-1px);
   }
@@ -876,7 +877,7 @@ canvas {
     font-weight: 500;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: hsl(var(--primary) / 0.75);
+    color: hsl(var(--primary));
   }
 
   /* Tech Stack grid card */
@@ -1065,7 +1066,7 @@ canvas {
   }
 
   .about-bullet .comment-prefix {
-    color: hsl(var(--primary) / 0.75);
+    color: hsl(var(--primary));
     user-select: none;
     flex-shrink: 0;
   }

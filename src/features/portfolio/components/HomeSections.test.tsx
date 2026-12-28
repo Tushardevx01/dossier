@@ -156,6 +156,15 @@ describe("ViewModeToggle & Home Sections", () => {
     expect(container.querySelector(".bg-black")).toBeNull();
     expect(container.querySelector('[class*="bg-[#0c0c0c]"]')).toBeNull();
     expect(container.querySelector('[class*="text-white"]')).toBeNull();
+    expect(container.querySelector(".text-emerald-700")).toBeNull();
+
+    const gridExploreLinks = screen.getAllByRole("link", {
+      name: /explore .* case study/i,
+    });
+    expect(gridExploreLinks.length).toBeGreaterThan(1);
+    expect(new Set(gridExploreLinks.map((el) => el.getAttribute("aria-label"))).size).toBe(
+      gridExploreLinks.length,
+    );
 
     const cardArticle = container.querySelector("article");
     expect(cardArticle).toHaveClass("group/card");
@@ -178,6 +187,9 @@ describe("ViewModeToggle & Home Sections", () => {
     expect(caseStudyLinks[0]).toHaveAttribute("data-cursor", "link");
     expect(caseStudyLinks[0]).toHaveAttribute("data-sound", "tap");
     expect(caseStudyLinks[0].getAttribute("href")).toMatch(/^\/work\//);
+    expect(
+      new Set(caseStudyLinks.map((el) => el.getAttribute("aria-label"))).size,
+    ).toBe(caseStudyLinks.length);
   });
 
   it("hydrates Projects directly into list mode when projects-view is stored as list", () => {
@@ -201,7 +213,14 @@ describe("ViewModeToggle & Home Sections", () => {
 
     expect(container.querySelector(".bg-black")).toBeNull();
     expect(container.querySelector('[class*="text-white"]')).toBeNull();
-    expect(container.querySelector('[style*="tip-goo"]')).toBeInTheDocument();
+    expect(container.querySelector(".shadow-2xs")).toBeNull();
+    expect(container.querySelector("span[aria-label]")).toBeNull();
+    expect(container.querySelector("span[aria-describedby]")).toBeNull();
+    const gooLayer = container.querySelector('[style*="tip-goo"]');
+    expect(gooLayer).toBeInTheDocument();
+    expect(gooLayer?.innerHTML).toContain("bg-popover");
+    expect(gooLayer?.innerHTML).not.toContain("bg-popover/95");
+    expect(gooLayer?.innerHTML).not.toContain("ring-1");
     expect(screen.getAllByText(resolved.description).length).toBeGreaterThan(0);
 
     const toggleBtn = screen.getByRole("button", {
@@ -316,6 +335,9 @@ describe("ViewModeToggle & Home Sections", () => {
     expect(screen.getByPlaceholderText("Your name")).toHaveAttribute(
       "name",
       "senderName",
+    );
+    expect(screen.getByPlaceholderText("Your name").className).not.toContain(
+      "placeholder:text-muted-foreground/75",
     );
     expect(screen.getByPlaceholderText("your@email.com")).toHaveAttribute(
       "name",

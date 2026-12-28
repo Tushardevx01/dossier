@@ -388,6 +388,50 @@ describe("AvatarMorph, LinkPreview, Hero & About", () => {
     expect(mock.uniform1fCalls.get("u_morph")?.at(-1)).toBe(1);
   });
 
+  it("ignores touch pointerEnter/pointerLeave and falls back cleanly if gl.texImage2D throws", () => {
+    const mock = createMockWebGL2();
+    (mock.gl.texImage2D as unknown as ReturnType<typeof vi.fn>).mockImplementation(
+      () => {
+        throw new DOMException("Tainted canvas", "SecurityError");
+      },
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
+      (id) => (id === "webgl2" ? mock.gl : null),
+    );
+    const mockImage = installMockImage();
+
+    const { container } = render(
+      <AvatarMorph
+        src="/images/me.png"
+        alt="Tushar portrait"
+        width={160}
+        height={160}
+      />,
+    );
+
+    const canvas = container.querySelector("canvas")!;
+    expect(() => {
+      act(() => {
+        mockImage.getLatest()?.onload?.();
+      });
+    }).not.toThrow();
+    expect(canvas.className).toContain("opacity-0");
+
+    const btn = screen.getByRole("button", { name: /morph portrait/i });
+    const imgEl = screen.getByAltText("Tushar portrait");
+
+    // Touch hover must be ignored
+    fireEvent.pointerEnter(btn, { pointerType: "touch" });
+    expect(imgEl.className).not.toContain("scale-[1.03]");
+
+    // Mouse hover applies activeMorph fallback styling
+    fireEvent.pointerEnter(btn, { pointerType: "mouse" });
+    expect(imgEl.className).toContain("scale-[1.03]");
+
+    fireEvent.pointerLeave(btn, { pointerType: "mouse" });
+    expect(imgEl.className).not.toContain("scale-[1.03]");
+  });
+
   it("renders LinkPreview gooey card details and external vs internal cursor hints", () => {
     const { container } = render(
       <>

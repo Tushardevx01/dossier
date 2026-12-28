@@ -171,7 +171,7 @@ void main() {
     if (starRnd > 0.935) {
       float starDist = length(starLocal - (vec2(hash11(starRnd * 19.0), hash11(starRnd * 37.0)) - 0.5) * 0.55);
       float twinkle = 0.55 + 0.45 * sin(u_time * (1.4 + starRnd * 3.4) + starRnd * 32.0);
-      float starCore = smoothstep(0.14, 0.01, starDist) * twinkle * smoothstep(0.28, 0.85, uv.y);
+      float starCore = (1.0 - smoothstep(0.01, 0.14, starDist)) * twinkle * smoothstep(0.28, 0.85, uv.y);
       col += vec3(0.84, 0.92, 1.0) * starCore * nightVisibility * (1.0 - u_cloudCover * 0.72);
     }
 
@@ -186,7 +186,7 @@ void main() {
       vec2 rel = p - head;
       float along = dot(rel, -dir);
       float perp = length(rel - (-dir) * along);
-      float streak = smoothstep(0.008, 0.0, perp) * smoothstep(0.18, 0.0, along) * step(0.0, along);
+      float streak = (1.0 - smoothstep(0.0, 0.008, perp)) * (1.0 - smoothstep(0.0, 0.18, along)) * step(0.0, along);
       float fade = sin(prog * 3.14159);
       col += vec3(0.75, 0.92, 1.0) * streak * fade * nightVisibility;
     }
@@ -195,7 +195,7 @@ void main() {
   // Moon / Sun disc
   vec2 celestialPos = vec2(aspect * mix(0.76, 0.28, u_sunset), mix(0.74, 0.48, u_sunset));
   float celestialDist = length(p - celestialPos);
-  float disc = smoothstep(0.062, 0.056, celestialDist);
+  float disc = 1.0 - smoothstep(0.056, 0.062, celestialDist);
   float halo = exp(-celestialDist * 9.5) * 0.38;
   vec3 celestialCol = mix(
     vec3(0.86, 0.93, 1.0),
@@ -241,7 +241,7 @@ void main() {
   if (flashEnv > 0.02) {
     float zig = (valueNoise(vec2(uv.y * 22.0, flashSlot * 9.0)) - 0.5) * 0.075;
     float boltDist = abs(p.x - (boltX + zig));
-    float boltLine = smoothstep(0.008, 0.001, boltDist) * smoothstep(0.24, 0.78, uv.y);
+    float boltLine = (1.0 - smoothstep(0.001, 0.008, boltDist)) * smoothstep(0.24, 0.78, uv.y);
     col += vec3(0.88, 0.95, 1.0) * boltLine * flashEnv * 1.4;
   }
 
@@ -278,8 +278,8 @@ void main() {
       float rSeed = hash21(vec2(rId.x, rId.y + fi * 31.0));
       if (rSeed > 0.74) {
         float xDist = abs(rLocal.x - 0.5);
-        float streakX = smoothstep(0.08, 0.01, xDist);
-        float streakY = smoothstep(0.05, 0.35, rLocal.y) * smoothstep(0.95, 0.45, rLocal.y);
+        float streakX = 1.0 - smoothstep(0.01, 0.08, xDist);
+        float streakY = smoothstep(0.05, 0.35, rLocal.y) * (1.0 - smoothstep(0.45, 0.95, rLocal.y));
         rainAccum += streakX * streakY * (0.42 - fi * 0.08);
       }
     }
@@ -297,7 +297,7 @@ void main() {
     smoothstep(0.42, 0.96, uv.y);
   mat2 dotRot = mat2(0.7071, -0.7071, 0.7071, 0.7071);
   vec2 dotGrid = fract((dotRot * gl_FragCoord.xy) / 7.5) - 0.5;
-  float dotPattern = smoothstep(0.26, 0.14, length(dotGrid));
+  float dotPattern = 1.0 - smoothstep(0.14, 0.26, length(dotGrid));
   col *= mix(1.0, mix(0.84, 0.92, u_light), cornerMask * dotPattern * 0.42);
 
   // Ordered 8-bit dither to prevent gradient banding

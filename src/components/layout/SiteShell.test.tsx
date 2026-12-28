@@ -173,6 +173,7 @@ describe("Global Spider-Man Navigation & Chrome", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(menuToggle).toHaveAttribute("aria-expanded", "false");
+    expect(document.activeElement).toBe(menuToggle);
 
     fireEvent.click(menuToggle);
     expect(menuToggle).toHaveAttribute("aria-expanded", "true");
@@ -186,9 +187,15 @@ describe("Global Spider-Man Navigation & Chrome", () => {
     fireEvent.click(screen.getByRole("link", { name: /credentials/i }));
     expect(menuToggle).toHaveAttribute("aria-expanded", "false");
 
+    // Reopen drawer so mobileOpen === true during unmount cleanup verification
+    fireEvent.click(menuToggle);
+    expect(menuToggle).toHaveAttribute("aria-expanded", "true");
+    removeDocSpy.mockClear();
+
     unmount();
     const removedEvents = removeDocSpy.mock.calls.map(([evt]) => evt);
-    expect(removedEvents).not.toBeNull();
+    expect(removedEvents).toContain("keydown");
+    expect(removedEvents).toContain("pointerdown");
   });
 
   it("marks active route link with aria-current in Navbar", () => {
@@ -325,6 +332,15 @@ describe("Global Spider-Man Navigation & Chrome", () => {
     expect(
       screen.getByRole("button", { name: /spidey-sense system status/i }),
     ).toBeInTheDocument();
+
+    const pageChild = screen.getByTestId("page-child");
+    const flex1Wrapper = pageChild.parentElement as HTMLElement;
+    expect(flex1Wrapper).toHaveClass("flex-1");
+    expect(flex1Wrapper.className).not.toContain("z-10");
+
+    expect(
+      screen.getByText(/all rights reserved/i).className,
+    ).not.toContain("text-muted-foreground/75");
   });
 
   it("renders ArticlePage with z-10 SiteBackBar above ArticleHero and without legacy ArticleFooter", () => {

@@ -41,9 +41,15 @@ export function UiSounds({ onCue }: UiSoundsProps): null {
   cueRef.current = onCue ?? playSound;
 
   const hasPlayedRevealRef = useRef(false);
+  const hasUserGestureRef = useRef(false);
 
   useEffect(() => {
+    const markUserGesture = () => {
+      hasUserGestureRef.current = true;
+    };
+
     const handleClick = (event: MouseEvent) => {
+      hasUserGestureRef.current = true;
       const target = event.target;
       if (!target || typeof (target as Element).closest !== "function") {
         return;
@@ -63,6 +69,8 @@ export function UiSounds({ onCue }: UiSoundsProps): null {
       cueRef.current(cue);
     };
 
+    document.addEventListener("pointerdown", markUserGesture, { passive: true });
+    document.addEventListener("keydown", markUserGesture, { passive: true });
     document.addEventListener("click", handleClick);
 
     const pendingTimers = new Set<ReturnType<typeof setTimeout>>();
@@ -78,6 +86,8 @@ export function UiSounds({ onCue }: UiSoundsProps): null {
     if (reducedMotion || typeof IntersectionObserver !== "function") {
       markAllVisible();
       return () => {
+        document.removeEventListener("pointerdown", markUserGesture);
+        document.removeEventListener("keydown", markUserGesture);
         document.removeEventListener("click", handleClick);
       };
     }
@@ -95,10 +105,17 @@ export function UiSounds({ onCue }: UiSoundsProps): null {
           el.classList.add("is-in");
           observer.unobserve(el);
 
-          if (revealedSet.has(el) || batchCueIndex >= MAX_CUES_PER_BATCH) {
+          if (revealedSet.has(el)) {
             continue;
           }
           revealedSet.add(el);
+
+          if (
+            !hasUserGestureRef.current ||
+            batchCueIndex >= MAX_CUES_PER_BATCH
+          ) {
+            continue;
+          }
 
           const cue: SoundCue = hasPlayedRevealRef.current ? "tick" : "open";
           hasPlayedRevealRef.current = true;
@@ -142,6 +159,8 @@ export function UiSounds({ onCue }: UiSoundsProps): null {
     }
 
     return () => {
+      document.removeEventListener("pointerdown", markUserGesture);
+      document.removeEventListener("keydown", markUserGesture);
       document.removeEventListener("click", handleClick);
       observer.disconnect();
       mutationObserver?.disconnect();

@@ -2,7 +2,12 @@ import "@testing-library/jest-dom/vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { applyTheme } from "@/lib/theme";
-import { parseSkyPreset } from "./skyShader";
+import { parseSkyPreset, SKY_FRAGMENT_SHADER, SKY_VERTEX_SHADER } from "./skyShader";
+import { WEB_FRAGMENT_SHADER, WEB_VERTEX_SHADER } from "./webShader";
+import {
+  AVATAR_FRAGMENT_SHADER,
+  AVATAR_VERTEX_SHADER,
+} from "./avatarShader";
 import { SkyBackdrop } from "./SkyBackdrop";
 import { SpiderWebCanvas } from "./SpiderWebCanvas";
 import { Signature } from "@/components/layout/Signature";
@@ -402,6 +407,41 @@ describe("WebGL2 Canvases & Signature", () => {
 
     expect(mock.drawArraysCount).toBe(2);
     expect(rafSpy).not.toHaveBeenCalled();
+    expect(mock.uniform1fCalls.get("u_time")?.at(-1)).toBe(13.5);
+  });
+
+  it("avoids GLSL ES 3.00 undefined pow() calls and inverted smoothstep() bounds across all WebGL shaders", () => {
+    const shaders = [
+      { name: "WEB_FRAGMENT_SHADER", src: WEB_FRAGMENT_SHADER },
+      { name: "WEB_VERTEX_SHADER", src: WEB_VERTEX_SHADER },
+      { name: "SKY_FRAGMENT_SHADER", src: SKY_FRAGMENT_SHADER },
+      { name: "SKY_VERTEX_SHADER", src: SKY_VERTEX_SHADER },
+      { name: "AVATAR_FRAGMENT_SHADER", src: AVATAR_FRAGMENT_SHADER },
+      { name: "AVATAR_VERTEX_SHADER", src: AVATAR_VERTEX_SHADER },
+    ];
+
+    for (const { name, src } of shaders) {
+      expect(src, `${name} must not call pow()`).not.toMatch(/\bpow\s*\(/);
+      expect(src, `${name} must not invert maxR smoothstep`).not.toContain(
+        "smoothstep(maxR, maxR * 0.58",
+      );
+      expect(src, `${name} must not invert u_morph smoothstep`).not.toContain(
+        "smoothstep(1.0, 0.92",
+      );
+      expect(src, `${name} must not invert dotRadius smoothstep`).not.toContain(
+        "smoothstep(dotRadius + 0.07, dotRadius - 0.07",
+      );
+
+      const numericSmoothsteps = src.matchAll(
+        /\bsmoothstep\s*\(\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*,/g,
+      );
+      for (const [, edge0, edge1] of numericSmoothsteps) {
+        expect(
+          Number(edge0),
+          `${name}: smoothstep(${edge0}, ${edge1}) has edge0 >= edge1`,
+        ).toBeLessThan(Number(edge1));
+      }
+    }
   });
 
   it("tracks pointer tension and last 4 click shockwave ripples in SpiderWebCanvas and cleans up", () => {

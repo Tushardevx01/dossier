@@ -59,7 +59,7 @@ const SupportingItemsGrid: React.FC<{ items: ParsedSupportingItem[] }> = ({
                 {showBadge && (
                   <div className="flex items-center justify-between gap-2 flex-wrap min-w-0">
                     {showNum && (
-                      <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400 font-bold select-none shrink-0">
+                      <span className="font-mono text-xs text-emerald-800 dark:text-emerald-400 font-bold select-none shrink-0">
                         {showNum}
                       </span>
                     )}
@@ -71,7 +71,7 @@ const SupportingItemsGrid: React.FC<{ items: ParsedSupportingItem[] }> = ({
 
                 <div className="flex items-center gap-2 min-w-0">
                   {showNum && !showBadge && (
-                    <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400 font-bold select-none shrink-0">
+                    <span className="font-mono text-xs text-emerald-800 dark:text-emerald-400 font-bold select-none shrink-0">
                       {showNum}
                     </span>
                   )}
@@ -79,7 +79,7 @@ const SupportingItemsGrid: React.FC<{ items: ParsedSupportingItem[] }> = ({
                     className={`font-mono text-xs sm:text-sm font-bold tracking-wide break-words ${
                       showNum && !showBadge
                         ? "text-foreground"
-                        : "text-emerald-700 dark:text-emerald-400"
+                        : "text-emerald-800 dark:text-emerald-400"
                     }`}
                   >
                     {showTitle}
@@ -235,7 +235,7 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
                 <div className="lg:col-span-6 rounded-xl border border-border/80 bg-card/85 p-4 sm:p-5 space-y-3 shadow-sm">
                   <div className="flex items-center justify-between pb-2">
                     <span
-                      className={`${mono.className} text-[11px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-semibold`}
+                      className={`${mono.className} text-[11px] font-mono uppercase tracking-wider text-emerald-800 dark:text-emerald-400 font-semibold`}
                     >
                       KEY CONSTRAINTS &amp; COORDINATION PROBLEMS
                     </span>
@@ -250,7 +250,7 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
                         key={i}
                         className="flex items-start gap-2.5 py-1.5 border-b border-border/60 last:border-0"
                       >
-                        <span className="text-emerald-700 dark:text-emerald-400 font-bold shrink-0 select-none">
+                        <span className="text-emerald-800 dark:text-emerald-400 font-bold shrink-0 select-none">
                           ▸
                         </span>
                         <span className="leading-snug text-foreground/85 font-sans text-xs">
@@ -313,7 +313,7 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
                         {item.num &&
                           item.num.toLowerCase() !==
                             item.title.toLowerCase() && (
-                            <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400 font-bold select-none shrink-0">
+                            <span className="font-mono text-xs text-emerald-800 dark:text-emerald-400 font-bold select-none shrink-0">
                               {item.num}
                             </span>
                           )}
@@ -592,6 +592,7 @@ export const CaseStudyRenderer: React.FC<CaseStudyRendererProps> = ({
 
   return (
     <CaseStudyShell
+      key={meta.slug}
       sections={navSections}
       readTime={meta.readTime}
       title={meta.title}
